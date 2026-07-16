@@ -67,7 +67,9 @@ import kotlinx.serialization.Serializable
 import org.koin.compose.viewmodel.koinActivityViewModel
 import org.koin.core.parameter.parametersOf
 import ru.bgitu.app.R
+import ru.bgitu.app.core.designsystem.component.AppAlertDialog
 import ru.bgitu.app.core.designsystem.component.AppCardDefaults
+import ru.bgitu.app.core.designsystem.component.AppContentButton
 import ru.bgitu.app.core.designsystem.component.DateSelectorPager
 import ru.bgitu.app.core.designsystem.component.DateSelectorPagerState
 import ru.bgitu.app.core.designsystem.component.DynamicAsyncImage
@@ -146,9 +148,13 @@ private fun ScheduleScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val startDate by viewModel.startDate.collectAsStateWithLifecycle()
+    var deletedGroupDialog by remember { mutableStateOf<DeletedScheduleGroup?>(null) }
 
     CollectEvent(viewModel.navigateToGroupSearchEvent) {
         onNavigateToGroupsSearch()
+    }
+    CollectEvent(viewModel.showDeletedGroupDialogEvent) { deletedGroup ->
+        deletedGroupDialog = deletedGroup
     }
 
     val dateSelectorState = rememberDateSelectorState(
@@ -169,6 +175,13 @@ private fun ScheduleScreen(
         onNavigateToTeacher = onNavigateToTeacher,
         onHideNotificationsDialog = viewModel::dismissNotificationsDialog
     )
+
+    deletedGroupDialog?.let { deletedGroup ->
+        DeletedGroupDialog(
+            deletedGroup = deletedGroup,
+            onDismissRequest = { deletedGroupDialog = null }
+        )
+    }
 }
 
 @OptIn(ExperimentalHazeMaterialsApi::class)
@@ -495,6 +508,27 @@ private fun LoadingContent() {
         modifier = Modifier
             .fillMaxSize()
     )
+}
+
+@Composable
+private fun DeletedGroupDialog(
+    deletedGroup: DeletedScheduleGroup,
+    onDismissRequest: () -> Unit
+) {
+    AppAlertDialog(
+        title = stringResource(R.string.feature_schedule_groupDeleted),
+        description = deletedGroup.groupName?.let {
+            stringResource(R.string.feature_schedule_groupDeleted_description_withName, it)
+        } ?: stringResource(R.string.feature_schedule_groupDeleted_description),
+        onDismissRequest = onDismissRequest
+    ) {
+        AppContentButton(
+            onClick = onDismissRequest,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(text = stringResource(R.string.ok))
+        }
+    }
 }
 
 @Composable

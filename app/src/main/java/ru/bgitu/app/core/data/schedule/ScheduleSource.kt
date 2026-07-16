@@ -16,4 +16,6 @@ sealed interface ScheduleSource {
     data object Loading : ScheduleSource
 
     data object Dropped : ScheduleSource
+
+    data class GroupDeleted(val groupName: String?) : ScheduleSource
 }

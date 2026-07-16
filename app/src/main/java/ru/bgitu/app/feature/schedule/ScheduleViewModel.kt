@@ -62,6 +62,7 @@ class ScheduleViewModel(
 
     val navigateToGroupSearchEvent = OneTimeEvent<Unit>()
     val setSelectedDateEvent = OneTimeEvent<LocalDate>()
+    val showDeletedGroupDialogEvent = OneTimeEvent<DeletedScheduleGroup>()
 
     @ExperimentalCoroutinesApi
     val uiState: StateFlow<ScheduleUiState> = combine(
@@ -105,6 +106,12 @@ class ScheduleViewModel(
                     ScheduleUiState(
                         scheduleState = when (scheduleSource) {
                             is ScheduleSource.Failed -> ScheduleState.Failed(scheduleSource.throwable)
+                            is ScheduleSource.GroupDeleted -> {
+                                showDeletedGroupDialogEvent.send(
+                                    DeletedScheduleGroup(groupName = scheduleSource.groupName)
+                                )
+                                ScheduleState.Loading
+                            }
                             is ScheduleSource.Loading -> ScheduleState.Loading
                             is ScheduleSource.Success -> ScheduleState.Success(scheduleSource.schedule)
                             is ScheduleSource.Dropped -> ScheduleState.Dropped
@@ -182,6 +189,8 @@ class ScheduleViewModel(
 
     data class Params(val date: LocalDate?, val groupId: Int?)
 }
+
+data class DeletedScheduleGroup(val groupName: String?)
 
 data class ScheduleUiState(
     val selectedGroup: Group? = null,

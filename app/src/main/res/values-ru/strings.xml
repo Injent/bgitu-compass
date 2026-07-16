@@ -11,6 +11,9 @@
     <string name="feature_schedule_selectGroup_description">Её можно сменить позже</string>
     <string name="feature_schedule_dropped">Новое расписание</string>
     <string name="feature_schedule_dropped_description">Выберите группы заново</string>
+    <string name="feature_schedule_groupDeleted">Группа удалена</string>
+    <string name="feature_schedule_groupDeleted_description">Расписание для этой группы больше недоступно, поэтому группа удалена из списка.</string>
+    <string name="feature_schedule_groupDeleted_description_withName">Расписание для %s больше недоступно, поэтому группа удалена из списка.</string>
     <string name="feature_schedule_lecture_abbreviation">Л</string>
     <string name="feature_schedule_practice_abbreviation">П</string>
     <string name="feature_schedule_weekend">Выходной!</string>
@@ -154,6 +157,7 @@
 
     <string name="yes">Да</string>
     <string name="no">Нет</string>
+    <string name="ok">OK</string>
 
     <string name="time_now">Сейчас</string>
     <string name="feature_widget_transparency">Прозрачность</string>

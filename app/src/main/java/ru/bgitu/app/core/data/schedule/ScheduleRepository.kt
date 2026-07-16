@@ -21,6 +21,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.io.IOException
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
+import ru.bgitu.app.core.common.exception.ApiException
 import ru.bgitu.app.core.common.exception.NetworkException
 import ru.bgitu.app.core.data.remoteconfig.RemoteConfigRepository
 import ru.bgitu.app.core.data.util.AcademicWeekProvider
@@ -121,10 +122,15 @@ class ScheduleRepository : KoinComponent {
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {
-                            Log.e(TAG, "Failed to download schedule", e)
-                            // Если кешированного расписания нет, то отправляем ошибку
-                            if (cachedSchedule == null) {
-                                emit(ScheduleSource.Failed(throwable = e))
+                            if (e is ApiException && e.code == 404) {
+                                val deletedGroupName = removeGroupWithMissingSchedule(groupId)
+                                emit(ScheduleSource.GroupDeleted(deletedGroupName))
+                            } else {
+                                Log.e(TAG, "Failed to download schedule", e)
+                                // Если кешированного расписания нет, то отправляем ошибку
+                                if (cachedSchedule == null) {
+                                    emit(ScheduleSource.Failed(throwable = e))
+                                }
                             }
                             return@onStart
                         }
@@ -262,7 +268,10 @@ class ScheduleRepository : KoinComponent {
             async {
                 try {
                     id to api.getSchedule(groupId = id).asCached(updatedAt = Clock.System.now())
-                } catch (_: Exception) {
+                } catch (e: Exception) {
+                    if (e is ApiException && e.code == 404) {
+                        removeGroupWithMissingSchedule(id)
+                    }
                     id to null
                 }
             }
@@ -280,6 +289,27 @@ class ScheduleRepository : KoinComponent {
             )
         }
         return@coroutineScope true
+    }
+
+    private suspend fun removeGroupWithMissingSchedule(groupId: Int): String? {
+        var deletedGroupName: String? = null
+
+        dataStore.updateData { prefs ->
+            val deletedGroup = prefs.userGroups.firstOrNull { it.id == groupId }
+            deletedGroupName = deletedGroup?.name
+            val userGroups = prefs.userGroups.filterNot { it.id == groupId }
+
+            prefs.copy(
+                userGroups = userGroups,
+                cachedSchedule = prefs.cachedSchedule - groupId,
+                liveUpdateGroupId = when {
+                    prefs.liveUpdateGroupId != groupId -> prefs.liveUpdateGroupId
+                    else -> userGroups.firstOrNull()?.id
+                }
+            )
+        }
+
+        return deletedGroupName
     }
 
     companion object {

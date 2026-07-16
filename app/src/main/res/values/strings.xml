@@ -11,6 +11,9 @@
     <string name="feature_schedule_selectGroup_description">You can change it later</string>
     <string name="feature_schedule_dropped">New schedule</string>
     <string name="feature_schedule_dropped_description">Please select your groups again</string>
+    <string name="feature_schedule_groupDeleted">Group removed</string>
+    <string name="feature_schedule_groupDeleted_description">The schedule for this group is no longer available, so the group was removed from your list.</string>
+    <string name="feature_schedule_groupDeleted_description_withName">The schedule for %s is no longer available, so the group was removed from your list.</string>
     <string name="feature_schedule_lecture_abbreviation">L</string>
     <string name="feature_schedule_practice_abbreviation">P</string>
     <string name="feature_schedule_weekend">Day off!</string>
@@ -154,6 +157,7 @@
 
     <string name="yes">Yes</string>
     <string name="no">No</string>
+    <string name="ok">OK</string>
 
     <string name="time_now">Now</string>
     <string name="feature_widget_transparency">Transparency</string>
