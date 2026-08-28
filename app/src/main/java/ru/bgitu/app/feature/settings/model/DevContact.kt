@@ -2,11 +2,11 @@ package ru.bgitu.app.feature.settings.model
 
 import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.vector.ImageVector
+import ru.bgitu.app.BuildConfig
 import ru.bgitu.app.R
 import ru.bgitu.app.core.designsystem.icon.Icons
 import ru.bgitu.app.core.designsystem.icon.Telegram
 import ru.bgitu.app.core.designsystem.icon.VK
-import ru.bgitu.app.core.util.BGITU_COMPASS_URL
 
 enum class DevContact(
     fullName: String,
@@ -45,7 +45,7 @@ enum class DevContact(
         )
     );
 
-    private val baseUrl = "$BGITU_COMPASS_URL/contacts/$fullName/"
+    private val baseUrl = "${BuildConfig.BASE_URL}/contacts/$fullName/"
 
     val socials: List<Social>
         get() = _socials.map {

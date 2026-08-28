@@ -35,7 +35,6 @@ import ru.bgitu.app.core.designsystem.component.BackButton
 import ru.bgitu.app.core.designsystem.icon.ArrowSmall
 import ru.bgitu.app.core.designsystem.icon.Icons
 import ru.bgitu.app.core.designsystem.theme.AppTheme
-import ru.bgitu.app.core.util.USER_AGREEMENT_URL
 import ru.bgitu.app.core.util.openTab
 import ru.bgitu.app.core.utilui.LocalExternalPadding
 import ru.bgitu.app.core.utilui.component.BlurredTopAppBar
@@ -143,7 +142,7 @@ fun UserAgreement(
         modifier = modifier
             .fillMaxWidth()
             .clickable {
-                context.openTab(USER_AGREEMENT_URL)
+                context.openTab("${BuildConfig.BASE_URL}/userAgreement")
             }
             .padding(16.dp)
     ) {

@@ -23,8 +23,10 @@ android {
         targetSdk {
             version = release(36)
         }
-        versionCode = 17
-        versionName = "19.6.26"
+        versionCode = 18
+        versionName = "19.8.26"
+
+        buildConfigField("String", "BASE_URL", "\"https://compass.bgitu.ru\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

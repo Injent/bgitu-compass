@@ -34,15 +34,14 @@ import java.security.cert.X509Certificate
 import javax.net.ssl.SSLContext
 import javax.net.ssl.TrustManager
 import javax.net.ssl.X509TrustManager
-import kotlin.experimental.xor
 
-val trustAllCerts = arrayOf<TrustManager>(object : X509TrustManager {
+private val trustAllCerts = arrayOf<TrustManager>(object : X509TrustManager {
     override fun checkClientTrusted(chain: Array<out X509Certificate>?, authType: String?) {}
     override fun checkServerTrusted(chain: Array<out X509Certificate>?, authType: String?) {}
     override fun getAcceptedIssuers(): Array<X509Certificate> = arrayOf()
 })
 
-val sslContext = SSLContext.getInstance("SSL").apply {
+private val sslContext = SSLContext.getInstance("SSL").apply {
     init(null, trustAllCerts, SecureRandom())
 }
 
@@ -79,7 +78,7 @@ val networkModule = module {
 
             defaultRequest {
                 header(HttpHeaders.ContentType, ContentType.Application.Json)
-                url(getBaseUrl())
+                url(BuildConfig.BASE_URL)
             }
 
             install(HttpRequestRetry) {
@@ -120,17 +119,4 @@ val networkModule = module {
     }
 
     singleOf(::CompassApi)
-}
-
-private const val BYTE_KEY: Byte = 69
-
-// Усложнение для доступа к API для поверхностных программистов-злоумышленников
-private fun getBaseUrl(): String {
-    val encodedBytes = byteArrayOf(
-        45, 49, 49, 53, 54, 127, 106, 106, 36, 53, 44, 104, 54, 54, 41, 107,
-        39, 34, 44, 49, 48, 104, 38, 42, 40, 53, 36, 54, 54, 107, 55, 48, 106
-    )
-    return encodedBytes.map { byte ->
-        byte xor BYTE_KEY
-    }.toByteArray().decodeToString()
 }

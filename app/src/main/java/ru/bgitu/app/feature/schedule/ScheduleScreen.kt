@@ -454,7 +454,7 @@ private fun SuccessContent(
                                 .fillMaxWidth()
                                 .animateItem()
                         ) {
-                            SleepyCatAnimation(isFireZ = true,)
+                            SleepyCatAnimation(isFireZ = true)
                         }
                     }
                 }
@@ -469,25 +469,7 @@ private fun SuccessContent(
                 .padding(innerPadding)
                 .navigationBarsPadding()
         ) {
-            val isJokeDay = remember {
-                LocalDate.now().let { it.month == Month.APRIL && it.day == 1 }
-            }
-
-            if (isJokeDay) {
-                DynamicAsyncImage(
-                    imageUrl = "https://validator.bgitu-compass.ru/static/coolcat.gif",
-                    contentDescription = null,
-                    placeholder = {
-                        SleepyCatAnimation()
-                    },
-                    modifier = Modifier
-                        .widthIn(max = 300.dp)
-                        .padding(32.dp)
-                        .clip(RoundedCornerShape(34.dp))
-                )
-            } else {
-                SleepyCatAnimation(isFireZ = now.date.isMay9() || scheduleDate.isMay9())
-            }
+            SleepyCatAnimation(isFireZ = now.date.isMay9() || scheduleDate.isMay9())
             Text(
                 text = stringResource(R.string.feature_schedule_weekend),
                 style = MaterialTheme.typography.titleMedium,

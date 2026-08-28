@@ -41,16 +41,6 @@ fun DevContactCard(
         supportingContent = {
             Text(text = stringResource(contact.roleResId))
         },
-        leadingContent = {
-            DynamicAsyncImage(
-                imageUrl = contact.avatarUrl,
-                contentDescription = null,
-                placeholder = {},
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(CircleShape)
-            )
-        },
         trailingContent = {
             Row {
                 contact.socials.forEach { social ->

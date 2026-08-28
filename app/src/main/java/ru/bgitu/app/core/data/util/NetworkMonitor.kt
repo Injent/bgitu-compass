@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.withContext
+import ru.bgitu.app.BuildConfig
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -110,7 +111,7 @@ class NetworkMonitor(
 
     private suspend fun pingApi(): Boolean = withContext(Dispatchers.IO) {
         try {
-            val connection = URL("https://api-ssl.bgitu-compass.ru/").openConnection() as HttpURLConnection
+            val connection = URL("${BuildConfig.BASE_URL}/").openConnection() as HttpURLConnection
             connection.connectTimeout = 3000
             connection.readTimeout = 3000
             (connection.responseCode == 200).also {

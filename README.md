@@ -1,7 +1,7 @@
 ![БГИТУ Компас](docs/images/compass-splash.jpg "БГИТУ Компас")
 
 <div>
-  <a href="https://bgitu-compass.ru/download" target="_blank">
+  <a href="https://compass.bgitu.ru/download" target="_blank">
     <img src="docs/images/download_button.png" alt="Скачайте APK" width="188" height="63">
   </a> 
   <a href="https://www.rustore.ru/catalog/app/ru.bgitu.app?rsm=1&amp;mt_link_id=l394r2" target="_blank">
@@ -61,7 +61,7 @@
 
 ## Интеграция с API БГИТУ Компас
 
-Документация API: [api-ssl.bgitu-compass.ru/documentation](https://api-ssl.bgitu-compass.ru/documentation)
+Документация API: [compass.bgitu.ru/documentation](https://compass.bgitu.ru/documentation)
 
 ### Управление обновлениями (Standalone)
 *   **Загрузка файла:** Используйте `POST /update` для деплоя нового APK на сервер.
