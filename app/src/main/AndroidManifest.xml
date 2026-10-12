@@ -9,7 +9,7 @@
         android:maxSdkVersion="32" />
 
     <application
-        android:name=".CompassApp"
+        android:name="ru.bgitu.app.CompassApp"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -19,7 +19,7 @@
         android:enableOnBackInvokedCallback="true"
         android:localeConfig="@xml/locale_config">
         <activity
-            android:name=".MainActivity"
+            android:name="ru.bgitu.app.MainActivity"
             android:exported="true"
             android:label="@string/app_name"
             android:windowSoftInputMode="adjustResize"
@@ -32,7 +32,7 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".feature.widget.WidgetSettingsActivity"
+        <activity android:name="ru.bgitu.app.feature.widget.WidgetSettingsActivity"
             android:noHistory="true"
             android:exported="true"
             android:launchMode="singleInstance"
@@ -42,7 +42,7 @@
             </intent-filter>
         </activity>
 
-        <receiver android:name=".feature.widget.glance.CompassWidgetReceiver"
+        <receiver android:name="ru.bgitu.app.feature.widget.glance.CompassWidgetReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -53,7 +53,7 @@
         </receiver>
 
         <service
-            android:name=".core.data.notifications.FirebasePushService"
+            android:name="ru.bgitu.app.core.data.notifications.FirebasePushService"
             android:exported="false">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
@@ -61,7 +61,7 @@
         </service>
 
         <receiver
-            android:name=".core.data.liveupdate.AlarmReceiver"
+            android:name="ru.bgitu.app.core.data.liveupdate.AlarmReceiver"
             android:exported="false" />
     </application>
 

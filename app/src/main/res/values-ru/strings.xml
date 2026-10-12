@@ -13,26 +13,26 @@
     <string name="feature_schedule_dropped_description">Выберите группы заново</string>
     <string name="feature_schedule_groupDeleted">Группа удалена</string>
     <string name="feature_schedule_groupDeleted_description">Расписание для этой группы больше недоступно, поэтому группа удалена из списка.</string>
-    <string name="feature_schedule_groupDeleted_description_withName">Расписание для %s больше недоступно, поэтому группа удалена из списка.</string>
+    <string name="feature_schedule_groupDeleted_description_withName">Расписание для %1$s больше недоступно, поэтому группа удалена из списка.</string>
     <string name="feature_schedule_lecture_abbreviation">Л</string>
     <string name="feature_schedule_practice_abbreviation">П</string>
     <string name="feature_schedule_weekend">Выходной!</string>
     <string name="feature_schedule_showRemainingTime">Показывать оставшееся время</string>
     <string name="feature_schedule_refreshed">синхронизировано</string>
 
-    <string name="feature_schedule_status_before_start">До начала %s</string>
-    <string name="feature_schedule_status_break_in">Перерыв через %s</string>
-    <string name="feature_schedule_status_break_end_in">Конец перерыва через %s</string>
-    <string name="feature_schedule_status_lesson_end_in">До конца пары %s</string>
-    <string name="feature_schedule_status_next_lesson_in">Следующая пара через %s</string>
+    <string name="feature_schedule_status_before_start">До начала %1$s</string>
+    <string name="feature_schedule_status_break_in">Перерыв через %1$s</string>
+    <string name="feature_schedule_status_break_end_in">Конец перерыва через %1$s</string>
+    <string name="feature_schedule_status_lesson_end_in">До конца пары %1$s</string>
+    <string name="feature_schedule_status_next_lesson_in">Следующая пара через %1$s</string>
 
-    <string name="feature_schedule_lesson_starts_in">Начало через %s</string>
-    <string name="feature_schedule_lesson_started_ago">Началась %s назад</string>
-    <string name="feature_schedule_lesson_finished">Закончилась %s назад</string>
+    <string name="feature_schedule_lesson_starts_in">Начало через %1$s</string>
+    <string name="feature_schedule_lesson_started_ago">Началась %1$s назад</string>
+    <string name="feature_schedule_lesson_finished">Закончилась %1$s назад</string>
 
-    <string name="break_starts_in">Перерыв через %s</string>
-    <string name="break_ends_in">Конец перерыва через %s</string>
-    <string name="break_finished_ago">Перерыв был %s назад</string>
+    <string name="break_starts_in">Перерыв через %1$s</string>
+    <string name="break_ends_in">Конец перерыва через %1$s</string>
+    <string name="break_finished_ago">Перерыв был %1$s назад</string>
 
     <string name="core_utilUi_lessonLocationFull">ауд. %1$s, к. %2$s</string>
     <string name="core_utilUi_lessonLocationOnlyBuilding">к. %1$s</string>
@@ -89,7 +89,7 @@
     <string name="feature_settings_highQualityBlur">Качественное размытие</string>
     <string name="feature_settings_highQualityBlur_description">Если вы замечаете лаги, то отключите эту опцию в угоду производительности</string>
     <string name="feature_settings_noGroupsAvailable">Не выбрано ни одной группы</string>
-    <string name="feature_settings_appVersionName">Версия приложения %s</string>
+    <string name="feature_settings_appVersionName">Версия приложения %1$s</string>
     <string name="feature_settings_mobile_dev_name">Елисей Веревкин</string>
     <string name="feature_settings_backend_dev">Кирилл Пудов</string>
     <string name="feature_settings_mobile_dev_role">Разработчик приложения</string>
@@ -127,7 +127,7 @@
     <string name="feature_widget_selectGroup">Выбрать группу</string>
     <string name="feature_widget_settings">Настройки</string>
     <string name="feature_widget_groupNotSelected">Группа не выбрана</string>
-    <string name="feature_widget_refreshed">Обновлено %s</string>
+    <string name="feature_widget_refreshed">Обновлено %1$s</string>
     <string name="feature_widget_crashError">Возникла ошибка\nУдалите виджет и создайте заново</string>
     <string-array name="feature_widget_demo_subjects">
         <item>Математика</item>
@@ -178,6 +178,9 @@
     <string name="feature_settings_widget">Виджет расписания</string>
     <string name="feature_settings_widget_description">Нажмите чтобы добавить</string>
     <string name="feature_widget_launcherNotSupportWidgetPinning">Ваш лаунчер не поддерживает быстрое добавление</string>
+    <string name="feature_widget_permission_dialog_title">Добавление виджета</string>
+    <string name="feature_widget_permission_dialog_description">Чтобы добавить виджет расписания, зажмите свободное место на рабочем столе вашего устройства, откройте раздел «Виджеты» и выберите виджет приложения.</string>
+    <string name="feature_widget_understand">Понятно</string>
     <string name="feature_news_noNews">Пока нет новостей</string>
 
     <plurals name="minutes_ago">
@@ -201,8 +204,8 @@
         <item quantity="other">%d дней назад</item>
     </plurals>
 
-    <string name="today_at">Сегодня, в %s</string>
-    <string name="tomorrow_at">Завтра, в %s</string>
+    <string name="today_at">Сегодня, в %1$s</string>
+    <string name="tomorrow_at">Завтра, в %1$s</string>
     <string name="feature_settings_liveUpdateNotification_notScheduled">Не запланировано</string>
     <plurals name="in_days_at">
         <item quantity="one">Через %1$d день, в %2$s</item>

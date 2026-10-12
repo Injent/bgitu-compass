@@ -31,3 +31,6 @@ Thumbs.db
 /captures
 .externalNativeBuild
 .cxx
+/.artifacts/
+/AGENTS.md
+/app/src/googlePlay/assets/adi-registration.properties

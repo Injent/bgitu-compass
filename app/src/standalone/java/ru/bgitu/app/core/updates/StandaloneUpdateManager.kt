@@ -20,13 +20,13 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import ru.bgitu.app.BuildConfig
 import ru.bgitu.app.core.common.exception.AppException
 import ru.bgitu.app.core.data.appupdater.AppUpdateInfo
 import ru.bgitu.app.core.data.appupdater.AppUpdateManager
 import ru.bgitu.app.core.data.appupdater.AppUpdateState
 import ru.bgitu.app.core.network.service.CompassApi
 import ru.bgitu.app.core.util.getUri
+import ru.bgitu.launcher.BuildConfig
 import java.io.File
 import java.io.FileNotFoundException
 
@@ -91,13 +91,17 @@ internal class StandaloneUpdateManager(
         val uniqueWorkName = "apk_download_$versionCode"
 
         val workRequest = OneTimeWorkRequestBuilder<DownloadApkWorker>()
-            .setInputData(workDataOf(
-                DownloadApkWorker.KEY_URL to url,
-                DownloadApkWorker.KEY_VERSION to versionCode
-            ))
-            .setConstraints(Constraints.Builder()
-                .setRequiredNetworkType(NetworkType.CONNECTED)
-                .build())
+            .setInputData(
+                workDataOf(
+                    DownloadApkWorker.KEY_URL to url,
+                    DownloadApkWorker.KEY_VERSION to versionCode
+                )
+            )
+            .setConstraints(
+                Constraints.Builder()
+                    .setRequiredNetworkType(NetworkType.CONNECTED)
+                    .build()
+            )
             .build()
 
         workManager.enqueueUniqueWork(
