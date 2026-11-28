@@ -11,6 +11,7 @@ kotlin {
         namespace = "ru.bgitu.app"
         compileSdk = 37
         androidResources.enable = true
+        withHostTest {}
     }
     /*
     js {
@@ -42,6 +43,7 @@ kotlin {
             api(compose.ui)
             api(compose.components.resources)
             implementation(compose.components.uiToolingPreview)
+            implementation(compose.preview)
             api("org.jetbrains.compose.material3:material3:1.12.0-alpha03")
             implementation("org.jetbrains.compose.material3.adaptive:adaptive:1.2.0")
             api("org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
@@ -101,7 +103,11 @@ kotlin {
             implementation("io.ktor:ktor-client-js:3.4.3")
         }
         */
-        commonTest.dependencies { implementation(kotlin("test")) }
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+            implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
+            implementation("io.ktor:ktor-client-mock:${libs.versions.ktor.get()}")
+        }
     }
 }
 

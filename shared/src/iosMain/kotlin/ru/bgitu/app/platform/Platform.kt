@@ -10,6 +10,17 @@ import ru.bgitu.app.core.datastore.SettingsRepository
 import ru.bgitu.app.core.datastore.model.UserPrefs
 import ru.bgitu.app.core.model.UiTheme
 import kotlin.experimental.ExperimentalNativeApi
+
+actual object AppLog {
+    actual fun d(tag: String, message: String) {
+        if (platformDebug) println("$tag: $message")
+    }
+
+    actual fun e(tag: String, message: String, cause: Throwable?) {
+        println("$tag: $message ${cause ?: ""}")
+    }
+}
+
 actual val supportsBlur = true
 actual val supportsItemAnimations = true
 actual val isAndroid = false

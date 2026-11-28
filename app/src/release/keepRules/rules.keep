@@ -1,0 +1,4 @@
+-assumenosideeffects class ru.bgitu.app.platform.AppLog {
+    public void d(java.lang.String, java.lang.String);
+    public void e(java.lang.String, java.lang.String, java.lang.Throwable);
+}

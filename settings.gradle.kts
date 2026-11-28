@@ -19,7 +19,7 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        maven("https://artifactory-external.vkpartner.ru/artifactory/maven")
+        maven("https://nexus-external.rustore.ru/repository/maven-rustore-exposed")
     }
 }
 

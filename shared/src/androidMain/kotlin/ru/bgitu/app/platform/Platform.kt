@@ -22,6 +22,25 @@ import ru.bgitu.app.core.designsystem.theme.AppTheme
 import ru.bgitu.app.R
 import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.compose.ui.res.stringResource
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
+
+interface AppLogger {
+    fun d(tag: String, message: String)
+    fun e(tag: String, message: String, cause: Throwable?)
+}
+
+actual object AppLog : KoinComponent {
+    private val logger: AppLogger by inject()
+
+    actual fun d(tag: String, message: String) {
+        logger.d(tag, message)
+    }
+
+    actual fun e(tag: String, message: String, cause: Throwable?) {
+        logger.e(tag, message, cause)
+    }
+}
 
 @get:ChecksSdkIntAtLeast(api = Build.VERSION_CODES.S)
 actual val supportsBlur: Boolean get() = Build.VERSION.SDK_INT >= 31
@@ -29,22 +48,22 @@ actual val supportsBlur: Boolean get() = Build.VERSION.SDK_INT >= 31
 @get:ChecksSdkIntAtLeast(api = Build.VERSION_CODES.P)
 actual val supportsItemAnimations: Boolean get() = Build.VERSION.SDK_INT >= 28
 actual val isAndroid = true
-actual val platformDebug: Boolean get() = true
+actual val platformDebug: Boolean get() = AppInfo.DEBUG
 @Composable
 actual fun SystemBars(dark: Boolean) {
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as? Activity)?.window ?: return@SideEffect
-            if (Build.VERSION.SDK_INT in 29..34) {
+            if (Build.VERSION.SDK_INT >= 29) {
+                window.isStatusBarContrastEnforced = false
+                window.isNavigationBarContrastEnforced = false
+            }
+            if (Build.VERSION.SDK_INT < 35) {
                 @Suppress("DEPRECATION")
                 window.statusBarColor = Color.TRANSPARENT
                 @Suppress("DEPRECATION")
                 window.navigationBarColor = Color.TRANSPARENT
-                @Suppress("DEPRECATION")
-                window.isStatusBarContrastEnforced = false
-                @Suppress("DEPRECATION")
-                window.isNavigationBarContrastEnforced = false
             }
             WindowCompat.getInsetsController(window, view).apply {
                 isAppearanceLightStatusBars = !dark

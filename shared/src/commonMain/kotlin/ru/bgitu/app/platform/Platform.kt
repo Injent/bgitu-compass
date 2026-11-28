@@ -42,7 +42,7 @@ object AppInfo : KoinComponent {
     val DEBUG: Boolean get() = config.isDebug
 }
 expect val platformDebug: Boolean
-object AppLog {
-    fun d(tag: String, message: String) { if (platformDebug) println("$tag: $message") }
-    fun e(tag: String, message: String, cause: Throwable? = null) { println("$tag: $message ${cause ?: ""}") }
+expect object AppLog {
+    fun d(tag: String, message: String)
+    fun e(tag: String, message: String, cause: Throwable? = null)
 }

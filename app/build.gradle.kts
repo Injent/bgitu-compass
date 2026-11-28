@@ -13,7 +13,9 @@ plugins {
 configure<ApplicationExtension> {
     namespace = "ru.bgitu.launcher"
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            minorApiLevel = 2
+        }
     }
 
     defaultConfig {
@@ -58,20 +60,13 @@ configure<ApplicationExtension> {
 
     buildTypes {
         release {
-            isMinifyEnabled = true
-            isShrinkResources = true
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
+            optimization {
+                enable = true
+            }
             signingConfig = signingConfigs.findByName("release") ?: signingConfig
         }
         debug {
             resValue("string", "app_name", "Compass Debug")
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
             signingConfig = signingConfigs.findByName("release") ?: signingConfig
         }
     }

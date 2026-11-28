@@ -10,6 +10,7 @@ import org.koin.dsl.module
 import ru.bgitu.app.core.updates.di.flavoredDataModule
 import ru.bgitu.app.di.appModule
 import ru.bgitu.app.platform.AppConfig
+import ru.bgitu.app.platform.AppLogger
 
 class CompassApp : Application() {
 
@@ -23,6 +24,7 @@ class CompassApp : Application() {
                 module {
                     single { applicationScope }
                     single<AppConfig> { AndroidAppConfig() }
+                    single<AppLogger> { AndroidAppLogger() }
                 },
                 appModule,
                 flavoredDataModule
