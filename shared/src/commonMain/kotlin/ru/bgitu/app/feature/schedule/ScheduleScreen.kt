@@ -96,6 +96,7 @@ import ru.bgitu.app.feature.schedule.component.GroupTabs
 import ru.bgitu.app.feature.schedule.component.LessonItem
 import ru.bgitu.app.feature.schedule.component.LessonVisualData
 import ru.bgitu.app.feature.schedule.component.MaterialAidNotice
+import ru.bgitu.app.feature.notifications.openNotifications
 import ru.bgitu.app.feature.schedule.component.ScheduleTopAppBar
 import ru.bgitu.app.feature.schedule.component.SleepyCatAnimation
 import ru.bgitu.app.feature.schedule.component.StatusBar
@@ -123,6 +124,7 @@ fun EntryProvider.scheduleScreen(
         }
         ScheduleScreen(
             viewModel = viewModel,
+            onNavigateToNotifications = navigator::openNotifications,
             onNavigateToGroups = { navigator.navigate(Groups) },
             onNavigateToGroupsSearch = {
                 navigator.replaceAll(Groups, GroupsSearch)
@@ -137,6 +139,7 @@ fun EntryProvider.scheduleScreen(
 @Composable
 private fun ScheduleScreen(
     viewModel: ScheduleViewModel,
+    onNavigateToNotifications: () -> Unit,
     onNavigateToGroups: () -> Unit,
     onNavigateToGroupsSearch: () -> Unit,
     onNavigateToTeacher: (Teacher) -> Unit
@@ -164,6 +167,7 @@ private fun ScheduleScreen(
         uiState = uiState,
         dateSelectorState = dateSelectorState,
         onSelectGroup = viewModel::onSelectGroup,
+        onNavigateToNotifications = onNavigateToNotifications,
         onNavigateToGroups = onNavigateToGroups,
         onNavigateToGroupsSearch = onNavigateToGroupsSearch,
         onScheduleDropped = viewModel::onScheduleDropped,
@@ -184,6 +188,7 @@ fun ScheduleScreenContent(
     uiState: ScheduleUiState,
     dateSelectorState: DateSelectorPagerState,
     onSelectGroup: (Group) -> Unit,
+    onNavigateToNotifications: () -> Unit,
     onNavigateToGroups: () -> Unit,
     onNavigateToGroupsSearch: () -> Unit,
     onScheduleDropped: () -> Unit,
@@ -231,6 +236,7 @@ fun ScheduleScreenContent(
                     now = now.date,
                     dateSelectorState = dateSelectorState,
                     scheduleUpdatedAt = uiState.updatedAt,
+                    onNotificationsClick = onNavigateToNotifications
                 )
 
                 DateSelectorPager(

@@ -37,7 +37,6 @@
     <string name="core_utilUi_lessonLocationFull">rm. %1$s, bldg. %2$s</string>
     <string name="core_utilUi_lessonLocationOnlyBuilding">bldg. %1$s</string>
 
-    <string name="core_data_open_link">Open link</string>
     <string name="core_data_channel_general">General</string>
     <string name="core_data_channel_liveUpdate">Live update schedule</string>
     <string name="core_data_then_end_of_classes">End of classes</string>

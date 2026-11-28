@@ -2,6 +2,7 @@ package ru.bgitu.app.core.utilui.component
 
 import androidx.compose.animation.core.EaseInQuart
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalTextStyle
@@ -22,12 +23,12 @@ import dev.chrisbanes.haze.blur.materials.HazeMaterials
 import ru.bgitu.app.core.designsystem.theme.AppTheme
 import ru.bgitu.app.core.utilui.LocalFeatures
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BlurredTopAppBar(
     title: @Composable () -> Unit,
     navigationIcon: @Composable () -> Unit,
     hazeState: HazeState,
+    windowInsets: WindowInsets = TopAppBarDefaults.windowInsets,
     modifier: Modifier = Modifier
 ) {
     val features = LocalFeatures.current
@@ -37,6 +38,7 @@ fun BlurredTopAppBar(
             containerColor = Color.Transparent,
             titleContentColor = AppTheme.colorScheme.foreground1
         ),
+        windowInsets = windowInsets,
         title = {
             CompositionLocalProvider(
                 LocalTextStyle provides MaterialTheme.typography.titleMedium.merge(

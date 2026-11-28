@@ -49,10 +49,14 @@ import dev.chrisbanes.haze.rememberHazeState
 import ru.bgitu.app.core.analytics.CrashAnalytics
 import ru.bgitu.app.core.designsystem.component.AppNavItem
 import ru.bgitu.app.core.designsystem.component.AppNavigationBar
+import ru.bgitu.app.core.util.CollectEvent
+import ru.bgitu.app.core.util.OneTimeEvent
 import ru.bgitu.app.core.utilui.LocalExternalPadding
 import ru.bgitu.app.core.utilui.LocalFeatures
 import ru.bgitu.app.core.utilui.minus
 import ru.bgitu.app.feature.groups.groupsGraph
+import ru.bgitu.app.feature.notifications.notificationsScreen
+import ru.bgitu.app.feature.notifications.openNotifications
 import ru.bgitu.app.feature.schedule.scheduleScreen
 import ru.bgitu.app.feature.settings.settingsGraph
 import ru.bgitu.app.feature.teachers.teachersGraph
@@ -68,6 +72,7 @@ import ru.bgitu.app.navigation.rememberResultStore
 fun App(
     appState: AppState,
     launchParams: LaunchParams,
+    openNotificationsEvent: OneTimeEvent<Unit>? = null,
 ) {
     val hazeState = rememberHazeState()
     val features = LocalFeatures.current
@@ -77,6 +82,12 @@ fun App(
     val navigator = remember { Navigator(appState.navigationState) }
     val resultStore = rememberResultStore()
 
+    if (openNotificationsEvent != null) {
+        CollectEvent(openNotificationsEvent) {
+            navigator.openNotifications()
+        }
+    }
+
     val entryProvider = entryProvider {
         scheduleScreen(
             navigator = navigator,
@@ -84,6 +95,7 @@ fun App(
             date = launchParams.date
         )
         updateScreen(navigator = navigator)
+        notificationsScreen(navigator = navigator)
         groupsGraph(navigator = navigator)
         teachersGraph(navigator = navigator)
         settingsGraph(navigator = navigator)

@@ -84,6 +84,7 @@ import kotlin.time.Duration.Companion.minutes
 
 @Composable
 fun TeacherModeScheduleScreen(
+    onNavigateToNotifications: () -> Unit,
     onNavigateToTeacherSearch: (resultKey: String) -> Unit
 ) {
     val viewModel = koinViewModel<TeacherModeScheduleViewModel>()
@@ -102,6 +103,7 @@ fun TeacherModeScheduleScreen(
         uiState = uiState,
         startDate = startDate,
         onSelectDate = viewModel::onDateSelected,
+        onNavigateToNotifications = onNavigateToNotifications,
         onNavigateToTeacherSearch = { onNavigateToTeacherSearch(RESULT_KEY_TEACHER) }
     )
 }
@@ -111,6 +113,7 @@ fun TeacherModeScheduleScreenContent(
     uiState: TeacherScheduleUiState,
     startDate: LocalDate,
     onSelectDate: (LocalDate) -> Unit,
+    onNavigateToNotifications: () -> Unit,
     onNavigateToTeacherSearch: () -> Unit
 ) {
     val dateSelectorState = rememberDateSelectorState(
@@ -155,6 +158,7 @@ fun TeacherModeScheduleScreenContent(
                     now = now.date,
                     dateSelectorState = dateSelectorState,
                     scheduleUpdatedAt = null,
+                    onNotificationsClick = onNavigateToNotifications
                 )
 
                 DateSelectorPager(

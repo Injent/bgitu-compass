@@ -14,10 +14,13 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -59,20 +62,22 @@ import ru.bgitu.app.core.designsystem.component.DateSelectorPagerState
 import ru.bgitu.app.core.designsystem.component.adjustDate
 import ru.bgitu.app.core.designsystem.icon.CalendarDay
 import ru.bgitu.app.core.designsystem.icon.Icons
+import ru.bgitu.app.core.designsystem.icon.NotificationBell
 import ru.bgitu.app.core.designsystem.theme.AppTheme
+import ru.bgitu.app.core.utilui.LocalFeatures
 import ru.bgitu.app.core.utilui.observeTime
 import ru.bgitu.app.core.utilui.formatTimePassed
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ScheduleTopAppBar(
     termStartDate: LocalDate,
     now: LocalDate,
     dateSelectorState: DateSelectorPagerState,
     scheduleUpdatedAt: Instant?,
+    onNotificationsClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val timeZone = remember { TimeZone.currentSystemDefault() }
@@ -195,16 +200,42 @@ fun ScheduleTopAppBar(
             }
         }
 
-        IconButton(
-            onClick = { showDatePickerDialog = true },
+        Row(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
         ) {
-            Icon(
-                imageVector = Icons.CalendarDay,
-                tint = AppTheme.colorScheme.foreground1,
-                contentDescription = null,
-            )
+            val features = LocalFeatures.current
+            if (features.hasNotifications) {
+                IconButton(
+                    onClick = onNotificationsClick,
+                ) {
+                    BadgedBox(
+                        badge = {
+                            if (features.hasUnreadNotifications) {
+                                Badge(containerColor = AppTheme.colorScheme.brand)
+                            }
+                        }
+                    ) {
+                        Icon(
+                            imageVector = Icons.NotificationBell,
+                            tint = AppTheme.colorScheme.foreground1,
+                            contentDescription = stringResource(
+                                if (features.hasUnreadNotifications) Res.string.feature_notifications_unread
+                                else Res.string.feature_settings_notifications
+                            ),
+                        )
+                    }
+                }
+            }
+            IconButton(
+                onClick = { showDatePickerDialog = true },
+            ) {
+                Icon(
+                    imageVector = Icons.CalendarDay,
+                    tint = AppTheme.colorScheme.foreground1,
+                    contentDescription = null,
+                )
+            }
         }
     }
 

@@ -23,6 +23,7 @@ import ru.bgitu.app.feature.teachers.search.TeacherSearchScreen
 import ru.bgitu.app.feature.teachers.teachers.TeacherModeScheduleScreen
 import ru.bgitu.app.feature.teachers.teachers.TeachersScreen
 import ru.bgitu.app.feature.teachers.teachers.TeachersViewModel
+import ru.bgitu.app.feature.notifications.openNotifications
 import ru.bgitu.app.navigation.Navigator
 import ru.bgitu.app.ui.EntryProvider
 
@@ -48,6 +49,7 @@ fun EntryProvider.teachersGraph(
 
         if (userIsTeacher) {
             TeacherModeScheduleScreen(
+                onNavigateToNotifications = navigator::openNotifications,
                 onNavigateToTeacherSearch = { resultKey ->
                     navigator.navigate(TeachersSearchKey(resultKey = resultKey))
                 }

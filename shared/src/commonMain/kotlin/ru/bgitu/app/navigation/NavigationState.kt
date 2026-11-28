@@ -23,6 +23,7 @@ import kotlinx.serialization.modules.polymorphic
 import kotlinx.serialization.modules.subclass
 import ru.bgitu.app.feature.groups.Groups
 import ru.bgitu.app.feature.groups.GroupsSearch
+import ru.bgitu.app.feature.notifications.NotificationsKey
 import ru.bgitu.app.feature.schedule.ScheduleKey
 import ru.bgitu.app.feature.settings.AboutAppKey
 import ru.bgitu.app.feature.settings.DataSettingsKey
@@ -40,6 +41,7 @@ private val navigationSavedStateConfiguration = SavedStateConfiguration {
             subclass(ScheduleKey::class, ScheduleKey.serializer())
             subclass(Groups::class, Groups.serializer())
             subclass(GroupsSearch::class, GroupsSearch.serializer())
+            subclass(NotificationsKey::class, NotificationsKey.serializer())
             subclass(SettingsKey::class, SettingsKey.serializer())
             subclass(DesignSettingsKey::class, DesignSettingsKey.serializer())
             subclass(NotificationsSettingsKey::class, NotificationsSettingsKey.serializer())
@@ -87,6 +89,7 @@ class NavigationState(
     var topLevelRoute: NavKey by topLevelRoute
 
     val showNavigationBar by derivedStateOf {
+        if (currentKey == NotificationsKey) return@derivedStateOf false
         if (backStacks[this.topLevelRoute]?.contains(UpdateNavKey) == true) return@derivedStateOf false
         if (backStacks[this.topLevelRoute]?.contains(Groups) == true) {
             return@derivedStateOf false

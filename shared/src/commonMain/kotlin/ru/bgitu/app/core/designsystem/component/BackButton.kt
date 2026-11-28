@@ -17,12 +17,15 @@ fun BackButton(
 ) {
     val hapticFeedback = LocalHapticFeedback.current
 
-    IconButton(onClick = {
-        hapticFeedback.performHapticFeedback(HapticFeedbackType.ContextClick)
-        onClick()
-    }) {
+    IconButton(
+        onClick = {
+            hapticFeedback.performHapticFeedback(HapticFeedbackType.ContextClick)
+            onClick()
+        },
+        modifier = modifier
+    ) {
         Icon(
-            modifier = modifier,
+            modifier = Modifier,
             imageVector = Icons.ArrowBack,
             contentDescription = null,
             tint = AppTheme.colorScheme.foreground1

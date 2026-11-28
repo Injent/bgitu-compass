@@ -39,7 +39,6 @@
     <string name="core_utilUi_lessonLocationFull">ауд. %1$s, к. %2$s</string>
     <string name="core_utilUi_lessonLocationOnlyBuilding">к. %1$s</string>
 
-    <string name="core_data_open_link">Открыть ссылку</string>
     <string name="core_data_channel_general">Общие</string>
     <string name="core_data_channel_liveUpdate">Live update расписание</string>
     <string name="core_data_then_end_of_classes">Окончание занятий</string>
@@ -175,6 +174,7 @@
     <string name="app_label_news">новости</string>
     <string name="feature_notifications_moreDetails">Подробнее</string>
     <string name="feature_notifications_markAsRead">Пометить прочитанным</string>
+    <string name="feature_notifications_empty">Уведомлений пока нет</string>
     <string name="feature_notifications_all">Все</string>
     <string name="feature_notifications_unread">Непрочитанные</string>
     <string name="feature_settings_widget">Виджет расписания</string>

@@ -37,7 +37,6 @@
     <string name="core_utilUi_lessonLocationFull">ауд. %1$s, к. %2$s</string>
     <string name="core_utilUi_lessonLocationOnlyBuilding">к. %1$s</string>
 
-    <string name="core_data_open_link">Открыть ссылку</string>
     <string name="core_data_channel_general">Общие</string>
     <string name="core_data_channel_liveUpdate">Live update расписание</string>
     <string name="core_data_then_end_of_classes">Окончание занятий</string>

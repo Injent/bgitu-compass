@@ -2,80 +2,58 @@ package ru.bgitu.app.core.designsystem.icon
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
 val Icons.CalendarDay: ImageVector
     get() {
-        if (_CalendarDay != null) {
-            return _CalendarDay!!
+        if (_CalendarOutlined != null) {
+            return _CalendarOutlined!!
         }
-        _CalendarDay = ImageVector.Builder(
-            name = "CalendarDay",
-            defaultWidth = 22.dp,
-            defaultHeight = 22.dp,
+        _CalendarOutlined = ImageVector.Builder(
+            name = "CalendarOutlined",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
             viewportWidth = 24f,
             viewportHeight = 24f
         ).apply {
-            path(fill = SolidColor(Color.Black)) {
-                moveToRelative(8f, 12f)
-                horizontalLineToRelative(-2f)
-                curveToRelative(-1.103f, 0f, -2f, 0.897f, -2f, 2f)
-                verticalLineToRelative(2f)
-                curveToRelative(0f, 1.103f, 0.897f, 2f, 2f, 2f)
-                horizontalLineToRelative(2f)
-                curveToRelative(1.103f, 0f, 2f, -0.897f, 2f, -2f)
-                verticalLineToRelative(-2f)
-                curveToRelative(0f, -1.103f, -0.897f, -2f, -2f, -2f)
-                close()
-                moveTo(6f, 16f)
-                verticalLineToRelative(-2f)
-                horizontalLineToRelative(2f)
-                verticalLineToRelative(2f)
-                reflectiveCurveToRelative(-2f, 0f, -2f, 0f)
-                close()
-                moveTo(19f, 2f)
-                horizontalLineToRelative(-1f)
-                verticalLineToRelative(-1f)
-                curveToRelative(0f, -0.552f, -0.447f, -1f, -1f, -1f)
-                reflectiveCurveToRelative(-1f, 0.448f, -1f, 1f)
-                verticalLineToRelative(1f)
-                horizontalLineToRelative(-8f)
-                verticalLineToRelative(-1f)
-                curveToRelative(0f, -0.552f, -0.447f, -1f, -1f, -1f)
-                reflectiveCurveToRelative(-1f, 0.448f, -1f, 1f)
-                verticalLineToRelative(1f)
-                horizontalLineToRelative(-1f)
-                curveTo(2.243f, 2f, 0f, 4.243f, 0f, 7f)
-                verticalLineToRelative(12f)
-                curveToRelative(0f, 2.757f, 2.243f, 5f, 5f, 5f)
-                horizontalLineToRelative(14f)
-                curveToRelative(2.757f, 0f, 5f, -2.243f, 5f, -5f)
-                lineTo(24f, 7f)
-                curveToRelative(0f, -2.757f, -2.243f, -5f, -5f, -5f)
-                close()
-                moveTo(5f, 4f)
-                horizontalLineToRelative(14f)
-                curveToRelative(1.654f, 0f, 3f, 1.346f, 3f, 3f)
-                verticalLineToRelative(1f)
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
+                moveTo(6f, 4f)
+                lineTo(18f, 4f)
+                arcTo(4f, 4f, 0f, isMoreThanHalf = false, isPositiveArc = true, 22f, 8f)
+                lineTo(22f, 18f)
+                arcTo(4f, 4f, 0f, isMoreThanHalf = false, isPositiveArc = true, 18f, 22f)
+                lineTo(6f, 22f)
+                arcTo(4f, 4f, 0f, isMoreThanHalf = false, isPositiveArc = true, 2f, 18f)
                 lineTo(2f, 8f)
-                verticalLineToRelative(-1f)
-                curveToRelative(0f, -1.654f, 1.346f, -3f, 3f, -3f)
+                arcTo(4f, 4f, 0f, isMoreThanHalf = false, isPositiveArc = true, 6f, 4f)
                 close()
-                moveTo(19f, 22f)
-                lineTo(5f, 22f)
-                curveToRelative(-1.654f, 0f, -3f, -1.346f, -3f, -3f)
-                verticalLineToRelative(-9f)
+            }
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
+                moveTo(8f, 2f)
+                verticalLineToRelative(4f)
+                moveToRelative(8f, -4f)
+                verticalLineToRelative(4f)
+                moveTo(2f, 10f)
                 horizontalLineToRelative(20f)
-                verticalLineToRelative(9f)
-                curveToRelative(0f, 1.654f, -1.346f, 3f, -3f, 3f)
-                close()
             }
         }.build()
 
-        return _CalendarDay!!
+        return _CalendarOutlined!!
     }
 
 @Suppress("ObjectPropertyName")
-private var _CalendarDay: ImageVector? = null
+private var _CalendarOutlined: ImageVector? = null

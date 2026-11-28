@@ -4,8 +4,6 @@ import ru.bgitu.app.core.datastore.AppDataStore as DataStore
 import ru.bgitu.app.core.datastore.model.CachedInAppNotification
 import ru.bgitu.app.core.datastore.model.UserPrefs
 import ru.bgitu.app.core.model.UiTheme
-import kotlin.time.Clock
-import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 
 class SettingsRepository(
@@ -46,13 +44,7 @@ class SettingsRepository(
             }
             if (filteredAppend.isEmpty()) return@updateData data
 
-            val updatedNotifications = data.cachedNews + filteredAppend
-            val now = Clock.System.now()
-            data.copy(
-                cachedNews = updatedNotifications.filter {
-                    (now - it.postedAt) < 30.days
-                }
-            )
+            data.copy(cachedNews = data.cachedNews + filteredAppend.distinctBy { it.id })
         }
     }
 

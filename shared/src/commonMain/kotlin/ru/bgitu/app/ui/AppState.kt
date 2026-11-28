@@ -61,7 +61,8 @@ class AppState(
                 highQualityBlur = prefs.highQualityBlur,
                 blurEnabled = prefs.blueEnabled && ru.bgitu.app.platform.supportsBlur,
                 userIsTeacher = prefs.userIsTeacher,
-                hasUnreadNotifications = prefs.cachedNews.any { !it.read }
+                hasUnreadNotifications = prefs.cachedNews.any { !it.read },
+                hasNotifications = prefs.cachedNews.isNotEmpty()
             )
         }
         .stateIn(
