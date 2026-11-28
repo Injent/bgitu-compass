@@ -22,5 +22,5 @@ data class RemoteConfig(
     @SerialName("telegramLinkSupport")
     val telegramLinkSupport: String? = null,
     @SerialName("termStartDate")
-    val termStartDate: LocalDate? = LocalDate(2026, 1, 26)
+    val termStartDate: LocalDate? = LocalDate(2026, 9, 1)
 )

@@ -6,9 +6,9 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.daysUntil
-import kotlinx.datetime.format.DateTimeFormat
 import kotlinx.datetime.format.DayOfWeekNames
 import kotlinx.datetime.format.MonthNames
+import kotlinx.datetime.format.Padding
 import kotlinx.datetime.format.char
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.minus
@@ -16,12 +16,10 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import androidx.compose.ui.text.intl.Locale
 import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 
-@OptIn(ExperimentalTime::class)
 fun LocalDate.Companion.now() = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
 
-@OptIn(ExperimentalTime::class)
 fun LocalDateTime.Companion.now() = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
 
 fun LocalDate.previousOrSame(dayOfWeek: DayOfWeek): LocalDate {
@@ -38,21 +36,15 @@ fun LocalDate.previousOrSame(dayOfWeek: DayOfWeek): LocalDate {
     )
 }
 
+/**
+ * Номер учебной недели. Недели календарные (пн–вс): первая неделя — та, в которую
+ * попадает [termStartDate], даже если семестр начался не в понедельник.
+ * Для дат до начала семестра возвращает 0, -1, ...
+ * TODO: Изменен алгоритм подсчета, пока не пушить в прод
+ */
 fun LocalDate.getAcademicWeek(termStartDate: LocalDate): Int {
-    val daysFromStart = termStartDate.daysUntil(this)
-    return (daysFromStart / 7) + 1
-}
-
-fun dateFormat(locale: Locale): DateTimeFormat<LocalDateTime> {
-    return LocalDateTime.Format {
-        day()
-        char(' ')
-        monthName(MonthNames.getAbbreviatedByLocale(locale))
-        chars(". ")
-        hour()
-        char(':')
-        minute()
-    }
+    val daysFromStart = termStartDate.atStartOfWeek().daysUntil(this)
+    return daysFromStart.floorDiv(7) + 1
 }
 
 fun LocalDate.isEvenAcademicWeek(termStartDate: LocalDate): Boolean {
@@ -68,6 +60,51 @@ fun LocalDate.inWeekOfOtherDate(other: LocalDate): Boolean {
     val endOfWeek = startOfWeek.plus(6, DateTimeUnit.DAY)
 
     return this in startOfWeek..endOfWeek
+}
+
+fun Instant.formatSmartDateTime(
+    locale: Locale,
+    now: Instant = Clock.System.now(),
+    timeZone: TimeZone = TimeZone.currentSystemDefault()
+): String {
+    val dateTime = toLocalDateTime(timeZone)
+    val today = now.toLocalDateTime(timeZone).date
+    val date = dateTime.date
+    val russian = locale.language == "ru"
+
+    return LocalDateTime.Format {
+        when {
+            date == today -> {
+                chars(if (russian) "сегодня " else "today ")
+                hour()
+                char(':')
+                minute()
+            }
+            date == today.minus(1, DateTimeUnit.DAY) -> {
+                chars(if (russian) "вчера " else "yesterday ")
+                hour()
+                char(':')
+                minute()
+            }
+            date.year != today.year -> {
+                monthName(MonthNames.getAbbreviatedByLocale(locale))
+                char(' ')
+                year()
+            }
+            date.inWeekOfOtherDate(today) -> {
+                dayOfWeek(DayOfWeekNames.getAbbreviatedByLocale(locale))
+                char(' ')
+                hour()
+                char(':')
+                minute()
+            }
+            else -> {
+                day(padding = Padding.NONE)
+                char(' ')
+                monthName(MonthNames.getAbbreviatedByLocale(locale))
+            }
+        }
+    }.format(dateTime)
 }
 
 val DayOfWeekNames.Companion.RUSSIAN_ABBREVIATED

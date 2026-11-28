@@ -49,7 +49,7 @@ class RemoteConfigRepository(
             val remoteConfig = format.decodeFromJsonElement<RemoteConfig>(responseBody)
 
             val currentPrefs = dataStore.data.first()
-            if (remoteConfig.lastResetTimestamp != null && remoteConfig.lastResetTimestamp != currentPrefs.lastResetTimestamp) {
+            if ((remoteConfig.lastResetTimestamp != null) && (remoteConfig.lastResetTimestamp != currentPrefs.lastResetTimestamp)) {
                 settingsRepository.resetData(remoteConfig.lastResetTimestamp)
             }
 
