@@ -14,7 +14,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -25,6 +24,7 @@ import ru.bgitu.app.core.designsystem.component.AppCardDefaults
 import ru.bgitu.app.core.designsystem.component.BackButton
 import ru.bgitu.app.core.designsystem.component.GroupStyledText
 import ru.bgitu.app.core.designsystem.component.SwitchableOption
+import ru.bgitu.app.core.designsystem.icon.Calendar16
 import ru.bgitu.app.core.designsystem.icon.Clock
 import ru.bgitu.app.core.designsystem.icon.Icons
 import ru.bgitu.app.core.designsystem.icon.Teacher
@@ -50,6 +50,7 @@ fun DataSettingsScreen(
             onBack = onBack,
             onSetUserIsTeacher = viewModel::setUserIsTeacher,
             onSetSyncAllGroups = viewModel::setSyncAllGroups,
+            onSetShowMaterialAid = viewModel::setShowMaterialAid,
             onSetShouldShowTomorrowSchedule = viewModel::onSetShouldShowTomorrowSchedule
         )
     }
@@ -61,7 +62,8 @@ private fun DataSettingsScreenContent(
     onBack: () -> Unit,
     onSetUserIsTeacher: (Boolean) -> Unit,
     onSetSyncAllGroups: (Boolean) -> Unit,
-    onSetShouldShowTomorrowSchedule : (Boolean) -> Unit
+    onSetShowMaterialAid: (Boolean) -> Unit,
+    onSetShouldShowTomorrowSchedule: (Boolean) -> Unit
 ) {
     val hazeState = rememberHazeState()
     val features = LocalFeatures.current
@@ -108,6 +110,16 @@ private fun DataSettingsScreenContent(
                 onCheckedChange = onSetSyncAllGroups,
                 shape = AppCardDefaults.SingleCard,
                 icon = Icons.Teacher
+            )
+
+            GroupStyledText(text = stringResource(Res.string.feature_settings_profkom))
+            SwitchableOption(
+                title = stringResource(Res.string.feature_settings_materialAid),
+                description = stringResource(Res.string.feature_settings_materialAid_description),
+                checked = settings.showMaterialAid,
+                onCheckedChange = onSetShowMaterialAid,
+                shape = AppCardDefaults.SingleCard,
+                icon = Icons.Calendar16
             )
 
             GroupStyledText(text = stringResource(Res.string.feature_settings_misc))

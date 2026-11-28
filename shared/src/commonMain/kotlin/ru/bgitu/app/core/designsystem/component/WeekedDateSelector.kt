@@ -9,11 +9,15 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -25,9 +29,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.center
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
@@ -38,6 +44,8 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.format.DayOfWeekNames
+import ru.bgitu.app.core.designsystem.icon.Icons
+import ru.bgitu.app.core.designsystem.icon.MaterialSupport
 import ru.bgitu.app.core.designsystem.theme.AppTheme
 import ru.bgitu.app.core.designsystem.theme.CompassTheme
 import ru.bgitu.app.core.util.getAbbreviatedByLocale
@@ -53,7 +61,8 @@ fun WeekedDateSelector(
     selectedDate: LocalDate,
     onDateSelected: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
-    showGlance: Boolean = false
+    showGlance: Boolean = false,
+    hasIndicator: (LocalDate) -> Boolean = { false },
 ) {
     val coroutineScope = rememberCoroutineScope()
     val today by observeTime { 1.minutes }
@@ -64,6 +73,7 @@ fun WeekedDateSelector(
     ) {
         for (date in dates) {
             val isSelected = date == selectedDate
+            val hasMaterialAid = hasIndicator(date)
             val scaleX = remember { Animatable(1f) }
             val cornerRounding by animateDpAsState(
                 if (isSelected) 14.dp else 16.dp,
@@ -74,6 +84,7 @@ fun WeekedDateSelector(
                 date = date,
                 selected = isSelected,
                 isToday = date == today.date,
+                hasIndicator = hasMaterialAid,
                 onClick = {
                     onDateSelected(date)
                     coroutineScope.launch(NonCancellable) {
@@ -90,7 +101,12 @@ fun WeekedDateSelector(
                         )
                     }
                 },
-                shape = RoundedCornerShape(cornerRounding),
+                shape = RoundedCornerShape(
+                    topStart = cornerRounding,
+                    topEnd = if (hasMaterialAid) MaterialAidCornerRadius else cornerRounding,
+                    bottomEnd = cornerRounding,
+                    bottomStart = cornerRounding,
+                ),
                 showGlance = showGlance,
                 modifier = Modifier
                     .elasticWeight { 1f * scaleX.value }
@@ -107,6 +123,7 @@ private fun DateItem(
     modifier: Modifier = Modifier,
     showGlance: Boolean = false,
     isToday: Boolean = false,
+    hasIndicator: Boolean = false,
     shape: Shape = RoundedCornerShape(16.dp)
 ) {
     val locale = Locale.current
@@ -164,34 +181,59 @@ private fun DateItem(
         onClick = onClick,
         contentColor = contentColor,
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-            modifier = Modifier
-                .padding(vertical = 12.dp)
-        ) {
-            Text(
-                text = date.day.toString(),
-                style = MaterialTheme.typography.titleMedium.copy(
-                    fontWeight = FontWeight.Medium
-                ),
-                maxLines = 1,
-                color = contentColor
-            )
-            Text(
-                text = remember(locale, date) {
-                    LocalDate.Format {
-                        dayOfWeek(DayOfWeekNames.getAbbreviatedByLocale(locale))
-                    }.format(date)
-                },
-                maxLines = 1,
-                style = MaterialTheme.typography.labelMedium,
-                color = contentColor.copy(alpha = 0.8f),
-                textAlign = TextAlign.Center
-            )
+        Box(Modifier.clip(shape)) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 12.dp)
+            ) {
+                Text(
+                    text = date.day.toString(),
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.Medium
+                    ),
+                    maxLines = 1,
+                    color = contentColor
+                )
+                Text(
+                    text = remember(locale, date) {
+                        LocalDate.Format {
+                            dayOfWeek(DayOfWeekNames.getAbbreviatedByLocale(locale))
+                        }.format(date)
+                    },
+                    maxLines = 1,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = contentColor.copy(alpha = 0.8f),
+                    textAlign = TextAlign.Center
+                )
+            }
+            if (hasIndicator) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .size(20.dp)
+                        .background(contentColor, RoundedCornerShape(MaterialAidCornerRadius))
+                ) {
+                    Icon(
+                        imageVector = Icons.MaterialSupport,
+                        contentDescription = null,
+                        tint = if (selected && !AppTheme.colorScheme.dark) {
+                            Color.Black
+                        } else {
+                            AppTheme.colorScheme.background1
+                        },
+                        modifier = Modifier.size(14.dp)
+                    )
+                }
+            }
         }
     }
 }
+
+private val MaterialAidCornerRadius = 6.dp
 
 @Preview(widthDp = 450)
 @Composable

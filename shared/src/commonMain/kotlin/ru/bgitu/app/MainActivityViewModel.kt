@@ -7,18 +7,30 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import ru.bgitu.app.core.data.profkom.ProfkomRepository
 import ru.bgitu.app.core.data.liveupdate.LiveUpdateNotificationManager
 import ru.bgitu.app.core.datastore.SettingsRepository
 import ru.bgitu.app.core.model.UiTheme
 import ru.bgitu.app.feature.schedule.ScheduleKey
 import ru.bgitu.app.feature.teachers.TeachersKey
+import ru.bgitu.app.platform.AppLog
 import ru.bgitu.app.sync.WorkManagerSyncManager
 
 class MainActivityViewModel(
     settingsRepository: SettingsRepository,
     workManagerSyncManager: WorkManagerSyncManager,
+    profkomRepository: ProfkomRepository,
     liveUpdateNotificationManager: LiveUpdateNotificationManager
 ) : ViewModel() {
+    init {
+        viewModelScope.launch {
+            profkomRepository.refresh().onFailure {
+                AppLog.e("ProfkomRepository", "Failed to refresh reception schedule", it)
+            }
+        }
+    }
+
     val uiState = settingsRepository.data.map {
         MainActivityUiState(
             uiTheme = it.uiTheme,

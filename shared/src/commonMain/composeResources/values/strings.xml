@@ -209,4 +209,8 @@
     </plurals>
     <string name="cancel">Cancel</string>
     <string name="search_go">Search</string>
+    <string name="feature_settings_profkom">Trade union</string>
+    <string name="feature_settings_materialAid">Financial aid</string>
+    <string name="feature_settings_materialAid_description">Show application dates for financial aid.</string>
+    <string name="feature_schedule_materialAid">Financial aid</string>
 </resources>

@@ -116,6 +116,10 @@ class SettingsRepository(
         }
     }
 
+    suspend fun setShowMaterialAid(enabled: Boolean) {
+        datastore.updateData { it.copy(showMaterialAid = enabled) }
+    }
+
     suspend fun setShouldShowTomorrowSchedule(shouldShowTomorrowSchedule: Boolean) {
         datastore.updateData {
             it.copy(shouldShowTomorrowSchedule = shouldShowTomorrowSchedule)

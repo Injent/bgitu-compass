@@ -6,6 +6,7 @@ import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.client.statement.HttpResponse
 import ru.bgitu.app.core.model.Teacher
+import ru.bgitu.app.core.network.model.ScheduleConfigDto
 import ru.bgitu.app.core.network.model.NetworkGroup
 import ru.bgitu.app.core.network.model.NetworkSchedule
 import ru.bgitu.app.core.network.model.NetworkTeacher
@@ -24,6 +25,10 @@ class CompassApi(
         return client.get("v3/lessons") {
             parameter("groupId", groupId)
         }.body()
+    }
+
+    suspend fun getProfkomConfig(): ScheduleConfigDto {
+        return client.get("profkom/config").body()
     }
 
     suspend fun getRemoteConfig(): HttpResponse {

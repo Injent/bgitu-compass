@@ -1,5 +1,6 @@
 package ru.bgitu.app.core.data.di
 
+import ru.bgitu.app.core.data.profkom.ProfkomRepository
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
@@ -17,6 +18,7 @@ import ru.bgitu.app.core.data.util.TimeMonitor
 val dataModule = module {
     singleOf(::NetworkMonitor)
     singleOf(::RemoteConfigRepository)
+    singleOf(::ProfkomRepository)
     singleOf(::ScheduleRepository)
     singleOf(::GroupsRepository)
     singleOf(::TeachersRepository)

@@ -63,6 +63,7 @@ import kotlinx.serialization.Serializable
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import ru.bgitu.app.resources.*
+import ru.bgitu.app.core.data.profkom.receptionOn
 import ru.bgitu.app.core.designsystem.component.AppAlertDialog
 import ru.bgitu.app.core.designsystem.component.AppCardDefaults
 import ru.bgitu.app.core.designsystem.component.AppContentButton
@@ -78,6 +79,7 @@ import ru.bgitu.app.core.model.Group
 import ru.bgitu.app.core.model.Lesson
 import ru.bgitu.app.core.model.LessonItem
 import ru.bgitu.app.core.model.Teacher
+import ru.bgitu.app.core.network.model.ScheduleConfigDto
 import ru.bgitu.app.core.util.CollectEvent
 import ru.bgitu.app.core.util.now
 import ru.bgitu.app.core.utilui.LocalFeatures
@@ -93,6 +95,7 @@ import ru.bgitu.app.feature.schedule.component.BellSchedule
 import ru.bgitu.app.feature.schedule.component.GroupTabs
 import ru.bgitu.app.feature.schedule.component.LessonItem
 import ru.bgitu.app.feature.schedule.component.LessonVisualData
+import ru.bgitu.app.feature.schedule.component.MaterialAidNotice
 import ru.bgitu.app.feature.schedule.component.ScheduleTopAppBar
 import ru.bgitu.app.feature.schedule.component.SleepyCatAnimation
 import ru.bgitu.app.feature.schedule.component.StatusBar
@@ -234,6 +237,7 @@ fun ScheduleScreenContent(
                     state = dateSelectorState,
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
                     showGlance = blurTopAppBar,
+                    hasIndicator = { uiState.materialAidConfig?.receptionOn(it)?.enabled == true },
                     modifier = Modifier
                         .fillMaxWidth()
                 )
@@ -316,6 +320,7 @@ fun ScheduleScreenContent(
                                         }
 
                                         SuccessContent(
+                                            materialAidConfig = uiState.materialAidConfig,
                                             innerPadding = innerPadding,
                                             state = listState,
                                             lessons = scheduleState.schedule.getDaySchedule(
@@ -343,6 +348,7 @@ fun ScheduleScreenContent(
 
 @Composable
 private fun SuccessContent(
+    materialAidConfig: ScheduleConfigDto?,
     lessons: List<Lesson>,
     scheduleDate: LocalDate,
     animationProgress: Float,
@@ -354,6 +360,9 @@ private fun SuccessContent(
     onNavigateToTeacher: (Teacher) -> Unit,
 ) {
     val locale = Locale.current
+    val reception = remember(materialAidConfig, scheduleDate) {
+        materialAidConfig?.receptionOn(scheduleDate)?.takeIf { it.enabled }
+    }
     val theModifier = Modifier
         .alpha(
             getValueFromProgress(
@@ -397,6 +406,15 @@ private fun SuccessContent(
                     .fillMaxSize()
                     .padding(horizontal = 16.dp)
             ) {
+                if (reception != null && materialAidConfig != null) {
+                    item(key = "materialAid") {
+                        MaterialAidNotice(
+                            config = materialAidConfig,
+                            reception = reception,
+                            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
+                        )
+                    }
+                }
                 if (status != null) {
                     item {
                         val (stringRes, duration) = status
@@ -465,12 +483,21 @@ private fun SuccessContent(
         LazyColumn(
             state = state,
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
+            verticalArrangement = if (reception != null) Arrangement.Top else Arrangement.Center,
             contentPadding = innerPadding + PaddingValues(horizontal = 16.dp, vertical = 16.dp),
             modifier = theModifier
                 .fillMaxSize()
                 .navigationBarsPadding()
         ) {
+            if (reception != null && materialAidConfig != null) {
+                item(key = "materialAid") {
+                    MaterialAidNotice(
+                        config = materialAidConfig,
+                        reception = reception,
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)
+                    )
+                }
+            }
             item {
                 SleepyCatAnimation(isFireZ = now.date.isMay9() || scheduleDate.isMay9())
             }

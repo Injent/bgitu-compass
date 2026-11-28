@@ -25,6 +25,7 @@ import kotlinx.datetime.atTime
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
+import ru.bgitu.app.core.data.profkom.ProfkomRepository
 import ru.bgitu.app.core.data.remoteconfig.RemoteConfigRepository
 import ru.bgitu.app.core.data.schedule.GroupsRepository
 import ru.bgitu.app.core.data.schedule.ScheduleRepository
@@ -33,6 +34,7 @@ import ru.bgitu.app.core.data.util.AcademicWeekProvider
 import ru.bgitu.app.core.datastore.SettingsRepository
 import ru.bgitu.app.core.model.Group
 import ru.bgitu.app.core.model.Schedule
+import ru.bgitu.app.core.network.model.ScheduleConfigDto
 import ru.bgitu.app.core.util.OneTimeEvent
 import ru.bgitu.app.core.util.now
 import ru.bgitu.app.core.util.trigger
@@ -45,6 +47,7 @@ class ScheduleViewModel(
     private val remoteConfigRepository: RemoteConfigRepository,
     private val academicWeekProvider: AcademicWeekProvider,
     private val scheduleRepository: ScheduleRepository,
+    profkomRepository: ProfkomRepository,
     groupsRepository: GroupsRepository,
     savedStateHandle: SavedStateHandle,
     private val params: Params
@@ -126,6 +129,12 @@ class ScheduleViewModel(
                 }
             }
         }
+        .combine(
+            combine(
+                profkomRepository.config,
+                settingsRepository.data.map { it.showMaterialAid }.distinctUntilChanged()
+            ) { config, showMaterialAid -> config.takeIf { showMaterialAid } }
+        ) { state, config -> state.copy(materialAidConfig = config) }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
@@ -194,6 +203,7 @@ class ScheduleViewModel(
 data class DeletedScheduleGroup(val groupName: String?)
 
 data class ScheduleUiState(
+    val materialAidConfig: ScheduleConfigDto? = null,
     val selectedGroup: Group? = null,
     val groups: List<Group> = emptyList(),
     val scheduleState: ScheduleState = ScheduleState.Loading,

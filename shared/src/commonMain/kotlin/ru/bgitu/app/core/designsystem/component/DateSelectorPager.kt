@@ -175,7 +175,8 @@ fun DateSelectorPager(
     modifier: Modifier = Modifier,
     pageSpacing: Dp = 16.dp,
     showGlance: Boolean = false,
-    contentPadding: PaddingValues = PaddingValues()
+    contentPadding: PaddingValues = PaddingValues(),
+    hasIndicator: (LocalDate) -> Boolean = { false },
 ) {
     val scope = rememberCoroutineScope()
 
@@ -193,6 +194,7 @@ fun DateSelectorPager(
             dates = dates,
             selectedDate = state.selectedDate,
             showGlance = showGlance,
+            hasIndicator = hasIndicator,
             onDateSelected = { date ->
                 scope.launch {
                     state.setDate(date)

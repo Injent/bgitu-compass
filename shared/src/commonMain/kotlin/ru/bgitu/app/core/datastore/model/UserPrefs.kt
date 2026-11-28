@@ -6,6 +6,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import ru.bgitu.app.core.model.SubscribeTopic
 import ru.bgitu.app.core.model.UiTheme
+import ru.bgitu.app.core.network.model.ScheduleConfigDto
 import kotlin.time.Instant
 
 @Serializable
@@ -32,6 +33,8 @@ data class UserPrefs(
     val liveUpdateNotificationTriggerTime: Instant? = null,
     val showNotificationsDialog: Boolean = true,
     val shouldShowTomorrowSchedule: Boolean = true,
+    val showMaterialAid: Boolean = true,
+    val profkomConfig: ScheduleConfigDto? = null,
     val cachedNews: List<CachedInAppNotification> = emptyList()
 )
 

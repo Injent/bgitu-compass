@@ -59,6 +59,7 @@ class SettingsViewModel(
                 maxLinkSupport = config.maxLinkSupport,
                 telegramLinkSupport = config.telegramLinkSupport,
                 syncAllGroups = prefs.syncAllGroups,
+                showMaterialAid = prefs.showMaterialAid,
                 shouldShowTomorrowSchedule = prefs.shouldShowTomorrowSchedule
             ).let { SettingsUiState.Success(it) }
         }
@@ -137,6 +138,10 @@ class SettingsViewModel(
         }
     }
 
+    fun setShowMaterialAid(enabled: Boolean) {
+        viewModelScope.launch { settingsRepository.setShowMaterialAid(enabled) }
+    }
+
     fun onSetShouldShowTomorrowSchedule(shouldShowTomorrowSchedule: Boolean) {
         viewModelScope.launch {
             settingsRepository.setShouldShowTomorrowSchedule(shouldShowTomorrowSchedule)
@@ -159,6 +164,7 @@ data class UserEditableSettings(
     val maxLinkSupport: String?,
     val telegramLinkSupport: String?,
     val syncAllGroups: Boolean,
+    val showMaterialAid: Boolean,
     val shouldShowTomorrowSchedule: Boolean
 )
 

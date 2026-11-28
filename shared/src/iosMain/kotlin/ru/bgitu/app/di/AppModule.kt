@@ -7,6 +7,7 @@ import kotlinx.coroutines.*
 import kotlinx.serialization.json.Json
 import okio.*
 import okio.Path.Companion.toPath
+import ru.bgitu.app.core.data.profkom.ProfkomRepository
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.*
 import platform.Foundation.*
@@ -42,6 +43,7 @@ val appModule = module {
     }
     singleOf(::SettingsRepository)
     singleOf(::RemoteConfigRepository)
+    singleOf(::ProfkomRepository)
     singleOf(::ScheduleRepository)
     singleOf(::GroupsRepository)
     singleOf(::TeachersRepository)
