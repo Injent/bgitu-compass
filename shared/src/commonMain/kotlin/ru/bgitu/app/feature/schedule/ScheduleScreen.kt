@@ -82,7 +82,6 @@ import ru.bgitu.app.core.util.CollectEvent
 import ru.bgitu.app.core.util.now
 import ru.bgitu.app.core.utilui.LocalFeatures
 import ru.bgitu.app.core.utilui.LocalExternalPadding
-import ru.bgitu.app.core.utilui.LocalFeatures
 import ru.bgitu.app.core.utilui.MeasureComposable
 import ru.bgitu.app.core.utilui.component.LargeStatusCard
 import ru.bgitu.app.core.utilui.component.LoadingIndicatorBox
@@ -90,6 +89,7 @@ import ru.bgitu.app.core.utilui.observeTime
 import ru.bgitu.app.core.utilui.plus
 import ru.bgitu.app.feature.groups.Groups
 import ru.bgitu.app.feature.groups.GroupsSearch
+import ru.bgitu.app.feature.schedule.component.BellSchedule
 import ru.bgitu.app.feature.schedule.component.GroupTabs
 import ru.bgitu.app.feature.schedule.component.LessonItem
 import ru.bgitu.app.feature.schedule.component.LessonVisualData
@@ -190,6 +190,7 @@ fun ScheduleScreenContent(
     val now by observeTime { 1.minutes }
     val hazeState = rememberHazeState()
     var blurTopAppBar by rememberSaveable { mutableStateOf(false) }
+    var bellScheduleExpanded by rememberSaveable { mutableStateOf(false) }
     val blurAlpha by animateFloatAsState(
         if (blurTopAppBar) 1f else 0f,
     )
@@ -226,7 +227,7 @@ fun ScheduleScreenContent(
                     termStartDate = uiState.termStartDate,
                     now = now.date,
                     dateSelectorState = dateSelectorState,
-                    scheduleUpdatedAt = uiState.updatedAt
+                    scheduleUpdatedAt = uiState.updatedAt,
                 )
 
                 DateSelectorPager(
@@ -324,6 +325,8 @@ fun ScheduleScreenContent(
                                             scheduleDate = scheduleDate,
                                             now = now,
                                             animationProgress = dateSelectorState.animatable.value,
+                                            bellScheduleExpanded = bellScheduleExpanded,
+                                            onBellScheduleExpandedChange = { bellScheduleExpanded = it },
                                             onNavigateToTeacher = onNavigateToTeacher
                                         )
                                     }
@@ -346,6 +349,8 @@ private fun SuccessContent(
     now: LocalDateTime,
     state: LazyListState,
     innerPadding: PaddingValues,
+    bellScheduleExpanded: Boolean,
+    onBellScheduleExpandedChange: (Boolean) -> Unit,
     onNavigateToTeacher: (Teacher) -> Unit,
 ) {
     val locale = Locale.current
@@ -445,28 +450,50 @@ private fun SuccessContent(
                         }
                     }
                 }
+
+                item {
+                    BellSchedule(
+                        listState = state,
+                        expanded = bellScheduleExpanded,
+                        onExpandedChange = onBellScheduleExpandedChange,
+                        modifier = Modifier.padding(top = 24.dp)
+                    )
+                }
             }
         }
     } else {
-        Column(
+        LazyColumn(
+            state = state,
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
+            contentPadding = innerPadding + PaddingValues(horizontal = 16.dp, vertical = 16.dp),
             modifier = theModifier
                 .fillMaxSize()
-                .padding(innerPadding)
                 .navigationBarsPadding()
         ) {
-            SleepyCatAnimation(isFireZ = now.date.isMay9() || scheduleDate.isMay9())
-            Text(
-                text = stringResource(Res.string.feature_schedule_weekend),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Medium,
-                color = AppTheme.colorScheme.foreground1,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .width(250.dp)
-                    .padding(top = 20.dp)
-            )
+            item {
+                SleepyCatAnimation(isFireZ = now.date.isMay9() || scheduleDate.isMay9())
+            }
+            item {
+                Text(
+                    text = stringResource(Res.string.feature_schedule_weekend),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Medium,
+                    color = AppTheme.colorScheme.foreground1,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .width(250.dp)
+                        .padding(top = 20.dp)
+                )
+            }
+            item {
+                BellSchedule(
+                    listState = state,
+                    expanded = bellScheduleExpanded,
+                    onExpandedChange = onBellScheduleExpandedChange,
+                    modifier = Modifier.padding(top = 24.dp)
+                )
+            }
         }
     }
 }

@@ -17,6 +17,8 @@
     <string name="feature_schedule_lecture_abbreviation">L</string>
     <string name="feature_schedule_practice_abbreviation">P</string>
     <string name="feature_schedule_weekend">Day off!</string>
+    <string name="feature_schedule_bellSchedule">Bell schedule</string>
+    <string name="feature_schedule_bellSchedule_building">Building %1$d</string>
     <string name="feature_schedule_showRemainingTime">Show remaining time</string>
     <string name="feature_schedule_refreshed">synced</string>
 

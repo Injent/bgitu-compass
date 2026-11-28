@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -56,6 +57,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.atTime
 import ru.bgitu.app.resources.*
 import ru.bgitu.app.core.designsystem.component.AppCard
@@ -109,6 +111,19 @@ fun LessonCard(
         ) {
             Text(
                 text = buildAnnotatedString {
+                    val lessonNumberId = when (lesson.startAt) {
+                        LocalTime(8, 20), LocalTime(8, 50) -> LESSON_1
+                        LocalTime(10, 5), LocalTime(10, 35) -> LESSON_2
+                        LocalTime(11, 50), LocalTime(12, 20) -> LESSON_3
+                        LocalTime(14, 0), LocalTime(14, 30) -> LESSON_4
+                        LocalTime(15, 45), LocalTime(16, 15) -> LESSON_5
+                        LocalTime(17, 30), LocalTime(18, 0) -> LESSON_6
+                        else -> null
+                    }
+                    lessonNumberId?.let {
+                        appendInlineContent(it)
+                        append(" ")
+                    }
                     append(lesson.subjectName)
 
                     if (lesson is LessonItem.Student) {
@@ -177,9 +192,10 @@ fun LessonCard(
                         appendInlineContent(if (lesson.isLecture) OPEN_BOOK_ID else FLASK_ID)
                     },
                     style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 12.sp,
                     color = AppTheme.colorScheme.foreground2,
-                    lineHeight = 14.sp,
-                    fontWeight = FontWeight.Medium,
+                    lineHeight = 12.sp,
                     inlineContent = lessonInlineContent,
                     modifier = Modifier
                         .background(AppTheme.colorScheme.background1Container, CircleShape)
@@ -311,11 +327,42 @@ fun LessonCard(
     }
 }
 
+@Composable
+private fun LessonNumberSymbol(
+    number: Int,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .fillMaxSize()
+            .background(
+                color = AppTheme.colorScheme.background1Container,
+                shape = RoundedCornerShape(6.dp)
+            )
+    ) {
+        Text(
+            text = "$number",
+            fontWeight = FontWeight.Medium,
+            fontSize = 3.em,
+            lineHeight = 1.em,
+            maxLines = 1,
+            color = AppTheme.colorScheme.foreground2
+        )
+    }
+}
+
 private const val BUILDING_ID = "building"
 private const val PERSON_CARD_ID = "person_card"
 private const val FLASK_ID = "flask"
 private const val OPEN_BOOK_ID = "book"
 private const val PC_ID = "devices"
+private const val LESSON_1 = "lesson1"
+private const val LESSON_2 = "lesson2"
+private const val LESSON_3 = "lesson3"
+private const val LESSON_4 = "lesson4"
+private const val LESSON_5 = "lesson5"
+private const val LESSON_6 = "lesson6"
 
 private val lessonInlineContent = mapOf(
     BUILDING_ID to InlineTextContent(
@@ -348,8 +395,8 @@ private val lessonInlineContent = mapOf(
     },
     FLASK_ID to InlineTextContent(
         placeholder = Placeholder(
-            width = 11.sp,
-            height = 11.sp,
+            width = .75.em,
+            height = .75.em,
             placeholderVerticalAlign = PlaceholderVerticalAlign.Center
         )
     ) {
@@ -362,8 +409,8 @@ private val lessonInlineContent = mapOf(
     },
     OPEN_BOOK_ID to InlineTextContent(
         placeholder = Placeholder(
-            width = 12.sp,
-            height = 12.sp,
+            width = .9.em,
+            height = .9.em,
             placeholderVerticalAlign = PlaceholderVerticalAlign.Center
         )
     ) {
@@ -387,5 +434,59 @@ private val lessonInlineContent = mapOf(
             tint = AppTheme.colorScheme.foreground2,
             modifier = Modifier
         )
-    }
+    },
+    LESSON_1 to InlineTextContent(
+        placeholder = Placeholder(
+            width = 1.1.em,
+            height = 1.1.em,
+            placeholderVerticalAlign = PlaceholderVerticalAlign.Center
+        )
+    ) {
+        LessonNumberSymbol(1)
+    },
+    LESSON_2 to InlineTextContent(
+        placeholder = Placeholder(
+            width = 1.1.em,
+            height = 1.1.em,
+            placeholderVerticalAlign = PlaceholderVerticalAlign.Center
+        )
+    ) {
+        LessonNumberSymbol(2)
+    },
+    LESSON_3 to InlineTextContent(
+        placeholder = Placeholder(
+            width = 1.1.em,
+            height = 1.1.em,
+            placeholderVerticalAlign = PlaceholderVerticalAlign.Center
+        )
+    ) {
+        LessonNumberSymbol(3)
+    },
+    LESSON_4 to InlineTextContent(
+        placeholder = Placeholder(
+            width = 1.1.em,
+            height = 1.1.em,
+            placeholderVerticalAlign = PlaceholderVerticalAlign.Center
+        )
+    ) {
+        LessonNumberSymbol(4)
+    },
+    LESSON_5 to InlineTextContent(
+        placeholder = Placeholder(
+            width = 1.1.em,
+            height = 1.1.em,
+            placeholderVerticalAlign = PlaceholderVerticalAlign.Center
+        )
+    ) {
+        LessonNumberSymbol(5)
+    },
+    LESSON_6 to InlineTextContent(
+        placeholder = Placeholder(
+            width = 1.1.em,
+            height = 1.1.em,
+            placeholderVerticalAlign = PlaceholderVerticalAlign.Center
+        )
+    ) {
+        LessonNumberSymbol(6)
+    },
 )

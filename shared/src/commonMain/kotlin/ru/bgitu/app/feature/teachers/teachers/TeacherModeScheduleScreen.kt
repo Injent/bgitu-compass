@@ -30,6 +30,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -72,6 +73,7 @@ import ru.bgitu.app.core.utilui.component.LargeStatusCard
 import ru.bgitu.app.core.utilui.component.LoadingIndicatorBox
 import ru.bgitu.app.core.utilui.observeTime
 import ru.bgitu.app.core.utilui.plus
+import ru.bgitu.app.feature.schedule.component.BellSchedule
 import ru.bgitu.app.feature.schedule.component.LessonItem
 import ru.bgitu.app.feature.schedule.component.LessonVisualData
 import ru.bgitu.app.feature.schedule.component.ScheduleTopAppBar
@@ -118,6 +120,7 @@ fun TeacherModeScheduleScreenContent(
     val now by observeTime { 1.minutes }
     val hazeState = rememberHazeState()
     var blurTopAppBar by remember { mutableStateOf(false) }
+    var bellScheduleExpanded by rememberSaveable { mutableStateOf(false) }
     val blurAlpha by animateFloatAsState(
         if (blurTopAppBar) 1f else 0f,
     )
@@ -151,7 +154,7 @@ fun TeacherModeScheduleScreenContent(
                     termStartDate = uiState.termStartDate,
                     now = now.date,
                     dateSelectorState = dateSelectorState,
-                    scheduleUpdatedAt = null
+                    scheduleUpdatedAt = null,
                 )
 
                 DateSelectorPager(
@@ -230,7 +233,9 @@ fun TeacherModeScheduleScreenContent(
                                             ),
                                             scheduleDate = scheduleDate,
                                             now = now,
-                                            animationProgress = dateSelectorState.animatable.value
+                                            animationProgress = dateSelectorState.animatable.value,
+                                            bellScheduleExpanded = bellScheduleExpanded,
+                                            onBellScheduleExpandedChange = { bellScheduleExpanded = it }
                                         )
                                     }
 
@@ -251,7 +256,9 @@ private fun SuccessContent(
     scheduleDate: LocalDate,
     animationProgress: Float,
     now: LocalDateTime,
-    state: LazyListState
+    state: LazyListState,
+    bellScheduleExpanded: Boolean,
+    onBellScheduleExpandedChange: (Boolean) -> Unit
 ) {
     val theModifier = Modifier
         .alpha(
@@ -309,28 +316,50 @@ private fun SuccessContent(
                         modifier = Modifier
                     )
                 }
+
+                item {
+                    BellSchedule(
+                        listState = state,
+                        expanded = bellScheduleExpanded,
+                        onExpandedChange = onBellScheduleExpandedChange,
+                        modifier = Modifier.padding(top = 24.dp)
+                    )
+                }
             }
         }
     } else {
-        Column(
+        LazyColumn(
+            state = state,
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
+            contentPadding = LocalExternalPadding.current + PaddingValues(horizontal = 16.dp, vertical = 16.dp),
             modifier = theModifier
                 .fillMaxSize()
-                .padding(LocalExternalPadding.current)
                 .navigationBarsPadding()
         ) {
-            SleepyCatAnimation()
-            Text(
-                text = stringResource(Res.string.feature_schedule_weekend),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Medium,
-                color = AppTheme.colorScheme.foreground1,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .width(250.dp)
-                    .padding(top = 20.dp)
-            )
+            item {
+                SleepyCatAnimation()
+            }
+            item {
+                Text(
+                    text = stringResource(Res.string.feature_schedule_weekend),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Medium,
+                    color = AppTheme.colorScheme.foreground1,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .width(250.dp)
+                        .padding(top = 20.dp)
+                )
+            }
+            item {
+                BellSchedule(
+                    listState = state,
+                    expanded = bellScheduleExpanded,
+                    onExpandedChange = onBellScheduleExpandedChange,
+                    modifier = Modifier.padding(top = 24.dp)
+                )
+            }
         }
     }
 }

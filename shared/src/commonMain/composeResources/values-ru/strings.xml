@@ -17,6 +17,8 @@
     <string name="feature_schedule_lecture_abbreviation">Л</string>
     <string name="feature_schedule_practice_abbreviation">П</string>
     <string name="feature_schedule_weekend">Выходной!</string>
+    <string name="feature_schedule_bellSchedule">Расписание звонков</string>
+    <string name="feature_schedule_bellSchedule_building">Корпус %1$d</string>
     <string name="feature_schedule_showRemainingTime">Показывать оставшееся время</string>
     <string name="feature_schedule_refreshed">синхронизировано</string>
 
