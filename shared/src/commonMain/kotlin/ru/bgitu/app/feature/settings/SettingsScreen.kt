@@ -75,7 +75,8 @@ private fun SettingsScreenContent(
         containerColor = AppTheme.colorScheme.background2
     ) { innerPadding ->
         val topPadding = innerPadding.calculateTopPadding() + 16.dp
-        val bottomPadding = LocalExternalPadding.current.calculateBottomPadding() + 16.dp
+        val bottomPadding = innerPadding.calculateBottomPadding() +
+            LocalExternalPadding.current.calculateBottomPadding() + 16.dp
         Column(
             verticalArrangement = Arrangement.spacedBy(3.dp),
             modifier = Modifier

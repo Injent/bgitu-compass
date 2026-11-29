@@ -2,6 +2,7 @@ package ru.bgitu.app.feature.settings
 
 import ru.bgitu.app.platform.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,14 +25,15 @@ import ru.bgitu.app.core.designsystem.component.AppCardDefaults
 import ru.bgitu.app.core.designsystem.component.BackButton
 import ru.bgitu.app.core.designsystem.component.GroupStyledText
 import ru.bgitu.app.core.designsystem.component.SwitchableOption
-import ru.bgitu.app.core.designsystem.icon.MaterialSupport
 import ru.bgitu.app.core.designsystem.icon.Clock
 import ru.bgitu.app.core.designsystem.icon.Icons
+import ru.bgitu.app.core.designsystem.icon.MaterialSupport
 import ru.bgitu.app.core.designsystem.icon.Teacher
 import ru.bgitu.app.core.designsystem.theme.AppTheme
 import ru.bgitu.app.core.utilui.LocalExternalPadding
 import ru.bgitu.app.core.utilui.LocalFeatures
 import ru.bgitu.app.core.utilui.component.BlurredTopAppBar
+import ru.bgitu.app.feature.settings.component.SettingsBottomBlur
 
 @Composable
 fun DataSettingsScreen(
@@ -78,61 +80,73 @@ private fun DataSettingsScreenContent(
             )
         }
     ) { innerPadding ->
-        Column(
-            verticalArrangement = Arrangement.spacedBy(3.dp),
-            modifier = Modifier
-                .then(
-                    if (features.blurEnabled) {
-                        Modifier.hazeSource(hazeState)
-                    } else Modifier
+        Box(Modifier.fillMaxSize()) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(3.dp),
+                modifier = Modifier
+                    .then(
+                        if (features.blurEnabled) {
+                            Modifier.hazeSource(hazeState)
+                        } else Modifier
+                    )
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp)
+            ) {
+                Spacer(Modifier.height(innerPadding.calculateTopPadding() + 16.dp))
+
+                GroupStyledText(
+                    text = stringResource(Res.string.feature_settings_teacherView),
+                    topPadding = 0.dp,
                 )
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp)
-        ) {
-            Spacer(Modifier.height(innerPadding.calculateTopPadding() + 16.dp))
+                SwitchableOption(
+                    title = stringResource(Res.string.feature_teachers_iAmATeacher),
+                    description = stringResource(Res.string.feature_teachers_areYouATeacher_description),
+                    checked = settings.userIsTeacher,
+                    onCheckedChange = onSetUserIsTeacher,
+                    shape = AppCardDefaults.SingleCard,
+                    icon = Icons.Teacher
+                )
 
-            GroupStyledText(text = stringResource(Res.string.feature_settings_teacherView))
-            SwitchableOption(
-                title = stringResource(Res.string.feature_teachers_iAmATeacher),
-                description = stringResource(Res.string.feature_teachers_areYouATeacher_description),
-                checked = settings.userIsTeacher,
-                onCheckedChange = onSetUserIsTeacher,
-                shape = AppCardDefaults.SingleCard,
-                icon = Icons.Teacher
-            )
+                GroupStyledText(text = stringResource(Res.string.feature_settings_sync))
+                SwitchableOption(
+                    title = stringResource(Res.string.feature_settings_syncAllGroups),
+                    description = stringResource(Res.string.feature_settings_syncAllGroups_description),
+                    checked = settings.syncAllGroups,
+                    onCheckedChange = onSetSyncAllGroups,
+                    shape = AppCardDefaults.SingleCard,
+                    icon = Icons.Teacher
+                )
 
-            GroupStyledText(text = stringResource(Res.string.feature_settings_sync))
-            SwitchableOption(
-                title = stringResource(Res.string.feature_settings_syncAllGroups),
-                description = stringResource(Res.string.feature_settings_syncAllGroups_description),
-                checked = settings.syncAllGroups,
-                onCheckedChange = onSetSyncAllGroups,
-                shape = AppCardDefaults.SingleCard,
-                icon = Icons.Teacher
-            )
+                GroupStyledText(text = stringResource(Res.string.feature_settings_profkom))
+                SwitchableOption(
+                    title = stringResource(Res.string.feature_settings_materialAid),
+                    description = stringResource(Res.string.feature_settings_materialAid_description),
+                    checked = settings.showMaterialAid,
+                    onCheckedChange = onSetShowMaterialAid,
+                    shape = AppCardDefaults.SingleCard,
+                    icon = Icons.MaterialSupport
+                )
 
-            GroupStyledText(text = stringResource(Res.string.feature_settings_profkom))
-            SwitchableOption(
-                title = stringResource(Res.string.feature_settings_materialAid),
-                description = stringResource(Res.string.feature_settings_materialAid_description),
-                checked = settings.showMaterialAid,
-                onCheckedChange = onSetShowMaterialAid,
-                shape = AppCardDefaults.SingleCard,
-                icon = Icons.MaterialSupport
-            )
+                GroupStyledText(text = stringResource(Res.string.feature_settings_misc))
+                SwitchableOption(
+                    title = stringResource(Res.string.feature_settings_shouldShowTomorrowSchedule),
+                    description = stringResource(Res.string.feature_settings_shouldShowTomorrowSchedule_description),
+                    checked = settings.shouldShowTomorrowSchedule,
+                    onCheckedChange = onSetShouldShowTomorrowSchedule,
+                    shape = AppCardDefaults.SingleCard,
+                    icon = Icons.Clock
+                )
 
-            GroupStyledText(text = stringResource(Res.string.feature_settings_misc))
-            SwitchableOption(
-                title = stringResource(Res.string.feature_settings_shouldShowTomorrowSchedule),
-                description = stringResource(Res.string.feature_settings_shouldShowTomorrowSchedule_description),
-                checked = settings.shouldShowTomorrowSchedule,
-                onCheckedChange = onSetShouldShowTomorrowSchedule,
-                shape = AppCardDefaults.SingleCard,
-                icon = Icons.Clock
-            )
+                Spacer(
+                    Modifier.height(
+                        innerPadding.calculateBottomPadding() +
+                            LocalExternalPadding.current.calculateBottomPadding() + 16.dp
+                    )
+                )
+            }
 
-            Spacer(Modifier.height(LocalExternalPadding.current.calculateBottomPadding() + 16.dp))
+            SettingsBottomBlur(hazeState)
         }
     }
 }

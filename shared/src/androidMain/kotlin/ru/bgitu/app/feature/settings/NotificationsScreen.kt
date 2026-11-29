@@ -15,6 +15,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -68,6 +69,7 @@ import ru.bgitu.app.core.util.openNotificationSettings
 import ru.bgitu.app.core.utilui.LocalExternalPadding
 import ru.bgitu.app.core.utilui.LocalFeatures
 import ru.bgitu.app.core.utilui.component.BlurredTopAppBar
+import ru.bgitu.app.feature.settings.component.SettingsBottomBlur
 import ru.bgitu.app.core.utilui.formatAt
 import ru.bgitu.app.feature.settings.component.MainOptionCard
 
@@ -105,6 +107,10 @@ private fun NotificationsScreenContent(
     onSubscribeToTopic: (SubscribeTopic) -> Unit,
     onUnsubscribeToTopic: (SubscribeTopic) -> Unit,
 ) {
+    val context = LocalContext.current
+    var areNotificationsEnabled by remember(context) {
+        mutableStateOf(context.checkNotificationsEnabled())
+    }
     val resources = LocalResources.current
     val timeZone = remember { TimeZone.currentSystemDefault() }
     val hazeState = rememberHazeState()
@@ -120,142 +126,156 @@ private fun NotificationsScreenContent(
             )
         }
     ) { innerPadding ->
-        Column(
-            verticalArrangement = Arrangement.spacedBy(3.dp),
-            modifier = Modifier
-                .then(
-                    if (features.blurEnabled) {
-                        Modifier.hazeSource(hazeState)
-                    } else Modifier
-                )
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp)
-        ) {
-            Spacer(Modifier.height(innerPadding.calculateTopPadding() + 16.dp))
-
-            OptionalEnableNotificationsCard()
-
-            GroupStyledText(text = stringResource(R.string.feature_settings_currentLessons))
-            SwitchableOption(
-                title = stringResource(R.string.feature_settings_liveUpdateNotification),
-                description = stringResource(R.string.feature_settings_liveUpdateNotification_description),
-                checked = settings.liveUpdateNotification,
-                onCheckedChange = onChangeLiveUpdateNotification,
-                shape = if (settings.liveUpdateNotification) AppCardDefaults.TopCard else AppCardDefaults.SingleCard,
-                icon = Icons.LiveNotification,
-                supportingContent = {
-                    val formatedTime = remember(timeZone, settings.liveUpdateTriggerTime) {
-                        settings.liveUpdateTriggerTime?.formatAt(
-                            resources = resources,
-                            timeZone = timeZone
-                        ) ?: resources.getString(R.string.feature_settings_liveUpdateNotification_notScheduled)
-                    }
-                    AnimatedVisibility(
-                        visible = settings.liveUpdateNotification
-                    ) {
-                        Text(
-                            text = formatedTime,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = AppTheme.colorScheme.brand,
-                            modifier = Modifier.padding(top = 4.dp)
-                        )
-                    }
-                }
-            )
-
-            AnimatedVisibility(
-                visible = settings.liveUpdateNotification,
-                enter = fadeIn() + expandVertically(
-                    animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy)
-                ),
-                exit = fadeOut() + shrinkVertically(animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy))
+        Box(Modifier.fillMaxSize()) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(3.dp),
+                modifier = Modifier
+                    .then(
+                        if (features.blurEnabled) {
+                            Modifier.hazeSource(hazeState)
+                        } else Modifier
+                    )
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp)
             ) {
-                SingleChoiceOption(
-                    title = stringResource(R.string.feature_widget_group),
-                    icon = Icons.Group,
-                    shape = AppCardDefaults.BottomCard,
-                    enabled = settings.liveUpdateNotification
-                ) {
-                    if (settings.userGroups.isEmpty()) {
-                        Text(
-                            text = stringResource(R.string.feature_settings_noGroupsAvailable),
-                            modifier = Modifier.padding(vertical = 8.dp)
-                        )
-                    }
-                    if (settings.userGroups.size == 1) {
-                        LaunchedEffect(Unit) {
-                            onChangeLiveUpdateGroup(settings.userGroups.single())
+                Spacer(Modifier.height(innerPadding.calculateTopPadding() + 16.dp))
+
+                OptionalEnableNotificationsCard(
+                    areNotificationsEnabled = areNotificationsEnabled,
+                    onEnabledChange = { areNotificationsEnabled = it },
+                )
+
+                GroupStyledText(
+                    text = stringResource(R.string.feature_settings_currentLessons),
+                    topPadding = if (areNotificationsEnabled) 0.dp else 24.dp,
+                )
+                SwitchableOption(
+                    title = stringResource(R.string.feature_settings_liveUpdateNotification),
+                    description = stringResource(R.string.feature_settings_liveUpdateNotification_description),
+                    checked = settings.liveUpdateNotification,
+                    onCheckedChange = onChangeLiveUpdateNotification,
+                    shape = if (settings.liveUpdateNotification) AppCardDefaults.TopCard else AppCardDefaults.SingleCard,
+                    icon = Icons.LiveNotification,
+                    supportingContent = {
+                        val formatedTime = remember(timeZone, settings.liveUpdateTriggerTime) {
+                            settings.liveUpdateTriggerTime?.formatAt(
+                                resources = resources,
+                                timeZone = timeZone
+                            ) ?: resources.getString(R.string.feature_settings_liveUpdateNotification_notScheduled)
+                        }
+                        AnimatedVisibility(
+                            visible = settings.liveUpdateNotification
+                        ) {
+                            Text(
+                                text = formatedTime,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = AppTheme.colorScheme.brand,
+                                modifier = Modifier.padding(top = 4.dp)
+                            )
                         }
                     }
-                    settings.userGroups.forEach { group ->
-                        AppSelectableChip(
-                            selected = group == settings.liveUpdateGroup,
-                            onClick = {
-                                if (!settings.liveUpdateNotification) return@AppSelectableChip
-                                onChangeLiveUpdateGroup(group)
-                            },
-                            label = { Text(text = group.name) }
-                        )
+                )
+
+                AnimatedVisibility(
+                    visible = settings.liveUpdateNotification,
+                    enter = fadeIn() + expandVertically(
+                        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy)
+                    ),
+                    exit = fadeOut() + shrinkVertically(animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy))
+                ) {
+                    SingleChoiceOption(
+                        title = stringResource(R.string.feature_widget_group),
+                        icon = Icons.Group,
+                        shape = AppCardDefaults.BottomCard,
+                        enabled = settings.liveUpdateNotification
+                    ) {
+                        if (settings.userGroups.isEmpty()) {
+                            Text(
+                                text = stringResource(R.string.feature_settings_noGroupsAvailable),
+                                modifier = Modifier.padding(vertical = 8.dp)
+                            )
+                        }
+                        if (settings.userGroups.size == 1) {
+                            LaunchedEffect(Unit) {
+                                onChangeLiveUpdateGroup(settings.userGroups.single())
+                            }
+                        }
+                        settings.userGroups.forEach { group ->
+                            AppSelectableChip(
+                                selected = group == settings.liveUpdateGroup,
+                                onClick = {
+                                    if (!settings.liveUpdateNotification) return@AppSelectableChip
+                                    onChangeLiveUpdateGroup(group)
+                                },
+                                label = { Text(text = group.name) }
+                            )
+                        }
                     }
                 }
+
+                GroupStyledText(text = stringResource(R.string.feature_settings_notifications))
+                SwitchableOption(
+                    title = stringResource(R.string.feature_settings_notifications),
+                    checked = settings.isNotificationsEnabled,
+                    onCheckedChange = onNotificationsEnabledChange,
+                    shape = AppCardDefaults.TopCard,
+                    icon = Icons.Alert,
+                )
+                SwitchableOption(
+                    title = stringResource(R.string.feature_settings_notifications_scheduleChanges),
+                    checked = SubscribeTopic.SCHEDULE_CHANGE in settings.subscribedTopics,
+                    onCheckedChange = { checked ->
+                        if (checked) {
+                            onSubscribeToTopic(SubscribeTopic.SCHEDULE_CHANGE)
+                        } else {
+                            onUnsubscribeToTopic(SubscribeTopic.SCHEDULE_CHANGE)
+                        }
+                    },
+                    shape = AppCardDefaults.MiddleCard,
+                    enabled = settings.isNotificationsEnabled
+                )
+                SwitchableOption(
+                    title = stringResource(R.string.feature_settings_notifications_broadcast),
+                    checked = SubscribeTopic.BROADCAST in settings.subscribedTopics,
+                    onCheckedChange = { checked ->
+                        if (checked) {
+                            onSubscribeToTopic(SubscribeTopic.BROADCAST)
+                        } else {
+                            onUnsubscribeToTopic(SubscribeTopic.BROADCAST)
+                        }
+                    },
+                    shape = AppCardDefaults.BottomCard,
+                    enabled = settings.isNotificationsEnabled
+                )
+
+                Spacer(
+                    Modifier.height(
+                        innerPadding.calculateBottomPadding() +
+                            LocalExternalPadding.current.calculateBottomPadding() + 16.dp
+                    )
+                )
             }
 
-            GroupStyledText(text = stringResource(R.string.feature_settings_notifications))
-            SwitchableOption(
-                title = stringResource(R.string.feature_settings_notifications),
-                checked = settings.isNotificationsEnabled,
-                onCheckedChange = onNotificationsEnabledChange,
-                shape = AppCardDefaults.TopCard,
-                icon = Icons.Alert,
-            )
-            SwitchableOption(
-                title = stringResource(R.string.feature_settings_notifications_scheduleChanges),
-                checked = SubscribeTopic.SCHEDULE_CHANGE in settings.subscribedTopics,
-                onCheckedChange = { checked ->
-                    if (checked) {
-                        onSubscribeToTopic(SubscribeTopic.SCHEDULE_CHANGE)
-                    } else {
-                        onUnsubscribeToTopic(SubscribeTopic.SCHEDULE_CHANGE)
-                    }
-                },
-                shape = AppCardDefaults.MiddleCard,
-                enabled = settings.isNotificationsEnabled
-            )
-            SwitchableOption(
-                title = stringResource(R.string.feature_settings_notifications_broadcast),
-                checked = SubscribeTopic.BROADCAST in settings.subscribedTopics,
-                onCheckedChange = { checked ->
-                    if (checked) {
-                        onSubscribeToTopic(SubscribeTopic.BROADCAST)
-                    } else {
-                        onUnsubscribeToTopic(SubscribeTopic.BROADCAST)
-                    }
-                },
-                shape = AppCardDefaults.BottomCard,
-                enabled = settings.isNotificationsEnabled
-            )
-
-            Spacer(Modifier.height(LocalExternalPadding.current.calculateBottomPadding() + 16.dp))
+            SettingsBottomBlur(hazeState)
         }
     }
 }
 
 @Composable
 private fun OptionalEnableNotificationsCard(
+    areNotificationsEnabled: Boolean,
+    onEnabledChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val activity = context.findActivity()
     var showRationaleDialog by remember { mutableStateOf(false) }
-    var areNotificationsEnabled by remember {
-        mutableStateOf(context.checkNotificationsEnabled())
-    }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
         onResult = { isGranted ->
-            areNotificationsEnabled = context.checkNotificationsEnabled()
+            onEnabledChange(context.checkNotificationsEnabled())
 
             if (!isGranted) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -272,8 +292,9 @@ private fun OptionalEnableNotificationsCard(
     )
 
     LifecycleResumeEffect(Unit) {
-        areNotificationsEnabled = context.checkNotificationsEnabled()
-        if (areNotificationsEnabled) {
+        val enabled = context.checkNotificationsEnabled()
+        onEnabledChange(enabled)
+        if (enabled) {
             showRationaleDialog = false
         }
         onPauseOrDispose {}

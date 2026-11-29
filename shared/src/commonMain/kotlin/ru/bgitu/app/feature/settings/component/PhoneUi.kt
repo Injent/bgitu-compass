@@ -46,6 +46,7 @@ fun PhoneUiSection(
     ) {
         GroupStyledText(
             text = stringResource(Res.string.feature_settings_uiTheme),
+            topPadding = 0.dp,
             modifier = Modifier
                 .padding(bottom = 16.dp)
         )
