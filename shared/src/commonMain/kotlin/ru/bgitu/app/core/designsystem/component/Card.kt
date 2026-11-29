@@ -87,7 +87,7 @@ fun AppCard(
     }
 }
 
-@Preview()
+@Preview
 @Composable
 private fun AppCardPreview() {
     CompassTheme {

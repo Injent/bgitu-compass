@@ -1,6 +1,8 @@
 package ru.bgitu.app.core.datastore.model
 
+import androidx.datastore.core.CorruptionException
 import androidx.datastore.core.Serializer
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import java.io.InputStream
 import java.io.OutputStream
@@ -16,7 +18,11 @@ object UserPrefsSerializer : Serializer<UserPrefs> {
     override val defaultValue: UserPrefs = UserPrefs()
 
     override suspend fun readFrom(input: InputStream): UserPrefs {
-        return format.decodeFromString(input.readBytes().decodeToString())
+        return try {
+            format.decodeFromString(input.readBytes().decodeToString())
+        } catch (exception: SerializationException) {
+            throw CorruptionException("Unable to decode user settings", exception)
+        }
     }
 
     override suspend fun writeTo(
