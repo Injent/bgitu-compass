@@ -1,15 +1,12 @@
 package ru.bgitu.app.feature.settings
 
 import ru.bgitu.app.platform.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Scaffold
@@ -17,7 +14,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -30,13 +26,14 @@ import ru.bgitu.app.core.designsystem.component.SwitchableOption
 import ru.bgitu.app.core.designsystem.icon.Blur
 import ru.bgitu.app.core.designsystem.icon.Hd
 import ru.bgitu.app.core.designsystem.icon.Icons
+import ru.bgitu.app.core.designsystem.icon.TextFont
 import ru.bgitu.app.core.designsystem.theme.AppTheme
 import ru.bgitu.app.core.model.UiTheme
 import ru.bgitu.app.core.utilui.LocalExternalPadding
 import ru.bgitu.app.core.utilui.LocalFeatures
 import ru.bgitu.app.core.utilui.component.BlurredTopAppBar
-import ru.bgitu.app.core.utilui.plus
 import ru.bgitu.app.feature.settings.component.PhoneUiSection
+import ru.bgitu.app.platform.isAndroid
 
 @Composable
 fun DesignScreen(
@@ -54,6 +51,7 @@ fun DesignScreen(
             settings = it.settings,
             onBack = onBack,
             onChangeUiTheme = viewModel::updateUiTheme,
+            onChangeUseSystemFont = viewModel::updateUseSystemFont,
             onChangeBlurQuality = viewModel::updateBlurQuality,
             onChangeBlurEnabled = viewModel::updateBlurEnabled
         )
@@ -65,6 +63,7 @@ private fun DesignScreenContent(
     settings: UserEditableSettings,
     onBack: () -> Unit,
     onChangeUiTheme: (UiTheme) -> Unit,
+    onChangeUseSystemFont: (Boolean) -> Unit,
     onChangeBlurQuality: (Boolean) -> Unit,
     onChangeBlurEnabled: (Boolean) -> Unit,
 ) {
@@ -107,6 +106,16 @@ private fun DesignScreenContent(
                 uiTheme = settings.uiTheme,
                 onChangeUiTheme = onChangeUiTheme
             )
+            if (isAndroid) {
+                Spacer(Modifier.height(30.dp))
+                SwitchableOption(
+                    title = stringResource(Res.string.feature_settings_useSystemFont),
+                    shape = AppCardDefaults.SingleCard,
+                    checked = settings.useSystemFont,
+                    onCheckedChange = onChangeUseSystemFont,
+                    icon = Icons.TextFont
+                )
+            }
             if (ru.bgitu.app.platform.supportsBlur) {
                 Spacer(Modifier.height(30.dp))
                 SwitchableOption(

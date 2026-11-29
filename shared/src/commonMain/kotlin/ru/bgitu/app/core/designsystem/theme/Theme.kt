@@ -8,8 +8,6 @@ import androidx.compose.material3.RippleConfiguration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.State
 import ru.bgitu.app.core.utilui.Features
 import ru.bgitu.app.core.utilui.LocalFeatures
 
@@ -24,6 +22,7 @@ object AppTheme {
 fun CompassTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     features: Features = Features(),
+    useSystemFont: Boolean = true,
     content: @Composable () -> Unit
 ) {
     val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
@@ -45,7 +44,7 @@ fun CompassTheme(
         LocalFeatures provides features
     ) {
         MaterialTheme(
-            typography = Typography,
+            typography = if (useSystemFont) SystemTypography else Typography,
             colorScheme = MaterialTheme.colorScheme.copy(
                 background = colorScheme.background2
             ),

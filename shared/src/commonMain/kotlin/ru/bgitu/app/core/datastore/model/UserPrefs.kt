@@ -12,6 +12,7 @@ import kotlin.time.Instant
 @Serializable
 data class UserPrefs(
     val uiTheme: UiTheme = UiTheme.AUTO,
+    val useSystemFont: Boolean = true,
     val highQualityBlur: Boolean = true,
     val blueEnabled: Boolean = true,
     val userIsTeacher: Boolean = false,

@@ -63,7 +63,7 @@
     <string name="feature_settings_currentLessons">Текущие занятия</string>
     <string name="feature_settings_liveUpdateNotification_description">Расписание выбранной группы будет показываться в шторке уведомлений и на экране блокировки</string>
     <string name="feature_settings_design">Оформление</string>
-    <string name="feature_settings_design_description">Тема, размытие</string>
+    <string name="feature_settings_design_description">Тема, размытие, шрифт</string>
     <string name="feature_settings_notifications_scheduleChanges">Изменения расписания</string>
     <string name="feature_settings_notifications_broadcast">Объявления</string>
     <string name="feature_settings_notificationsAreDisallowed">Уведомления запрещены</string>

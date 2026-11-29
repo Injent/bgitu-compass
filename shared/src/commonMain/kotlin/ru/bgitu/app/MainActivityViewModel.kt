@@ -34,6 +34,7 @@ class MainActivityViewModel(
     val uiState = settingsRepository.data.map {
         MainActivityUiState(
             uiTheme = it.uiTheme,
+            useSystemFont = it.useSystemFont,
             loading = false,
             startRoute = if (it.userIsTeacher) TeachersKey else ScheduleKey
         )
@@ -52,6 +53,7 @@ class MainActivityViewModel(
 data class MainActivityUiState(
     val loading: Boolean = true,
     val uiTheme: UiTheme = UiTheme.AUTO,
+    val useSystemFont: Boolean = true,
     val startRoute: NavKey = ScheduleKey
 ) {
     fun shouldUseDarkTheme(isSystemDarkTheme: Boolean): Boolean {

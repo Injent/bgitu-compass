@@ -65,7 +65,7 @@
     <string name="feature_settings_currentLessons">Текущие занятия</string>
     <string name="feature_settings_liveUpdateNotification_description">Расписание выбранной группы будет показываться в шторке уведомлений и на экране блокировки</string>
     <string name="feature_settings_design">Оформление</string>
-    <string name="feature_settings_design_description">Тема, размытие</string>
+    <string name="feature_settings_design_description">Тема, размытие, шрифт</string>
     <string name="feature_settings_notifications_scheduleChanges">Изменения расписания</string>
     <string name="feature_settings_notifications_broadcast">Объявления</string>
     <string name="feature_settings_notificationsAreDisallowed">Уведомления запрещены</string>
@@ -85,6 +85,7 @@
     <string name="feature_settings_uiTheme_auto">Авто</string>
     <string name="feature_settings_uiTheme_dark">Темная</string>
     <string name="feature_settings_uiTheme_light">Светлая</string>
+    <string name="feature_settings_useSystemFont">Использовать системный шрифт</string>
     <string name="feature_settings_blur">Размытие</string>
     <string name="feature_settings_blur_description">Размытие элементов интерфейса</string>
     <string name="feature_settings_highQualityBlur">Качественное размытие</string>

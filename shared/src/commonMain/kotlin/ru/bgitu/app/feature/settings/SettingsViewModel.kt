@@ -46,6 +46,7 @@ class SettingsViewModel(
     ) { prefs, userGroups, (subscribedTopics, isNotificationsEnabled), userIsTeacher, config ->
             UserEditableSettings(
                 uiTheme = prefs.uiTheme,
+                useSystemFont = prefs.useSystemFont,
                 highQualityBlur = prefs.highQualityBlur,
                 blurEnabled = prefs.blueEnabled,
                 liveUpdateNotification = prefs.liveUpdateNotification,
@@ -78,6 +79,12 @@ class SettingsViewModel(
     fun updateBlurQuality(highQualityBlur: Boolean) {
         viewModelScope.launch {
             settingsRepository.setHighQualityBlur(highQualityBlur)
+        }
+    }
+
+    fun updateUseSystemFont(enabled: Boolean) {
+        viewModelScope.launch {
+            settingsRepository.setUseSystemFont(enabled)
         }
     }
 
@@ -151,6 +158,7 @@ class SettingsViewModel(
 
 data class UserEditableSettings(
     val uiTheme: UiTheme,
+    val useSystemFont: Boolean,
     val highQualityBlur: Boolean,
     val blurEnabled: Boolean,
     val liveUpdateNotification: Boolean,

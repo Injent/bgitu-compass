@@ -65,7 +65,7 @@
     <string name="feature_settings_currentLessons">Current classes</string>
     <string name="feature_settings_liveUpdateNotification_description">The schedule of the selected group will be displayed in the notification drawer and on the lock screen</string>
     <string name="feature_settings_design">Appearance</string>
-    <string name="feature_settings_design_description">Theme, blur</string>
+    <string name="feature_settings_design_description">Theme, blur, font</string>
     <string name="feature_settings_notifications_scheduleChanges">Schedule changes</string>
     <string name="feature_settings_notifications_broadcast">Announcements</string>
     <string name="feature_settings_notificationsAreDisallowed">Notifications are disabled</string>
@@ -85,6 +85,7 @@
     <string name="feature_settings_uiTheme_auto">Auto</string>
     <string name="feature_settings_uiTheme_dark">Dark</string>
     <string name="feature_settings_uiTheme_light">Light</string>
+    <string name="feature_settings_useSystemFont">Use system font</string>
     <string name="feature_settings_blur">Blur</string>
     <string name="feature_settings_blur_description">Blur interface elements</string>
     <string name="feature_settings_highQualityBlur">High quality blur</string>

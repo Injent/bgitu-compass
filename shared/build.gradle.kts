@@ -68,6 +68,7 @@ kotlin {
         }
 
         androidMain.dependencies {
+            implementation(libs.androidx.compose.ui.text.google.fonts)
             api(libs.androidx.datastore)
             implementation(libs.androidx.core.ktx)
             implementation(libs.androidx.activity.compose)

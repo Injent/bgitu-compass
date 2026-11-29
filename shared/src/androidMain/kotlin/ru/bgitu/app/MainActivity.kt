@@ -87,7 +87,8 @@ class MainActivity : ComponentActivity() {
 
             CompassTheme(
                 darkTheme = uiState.shouldUseDarkTheme(isSystemInDarkTheme()),
-                features = features
+                features = features,
+                useSystemFont = uiState.useSystemFont
             ) {
                 App(
                     appState = appState,

@@ -17,6 +17,12 @@ class SettingsRepository(
         }
     }
 
+    suspend fun setUseSystemFont(enabled: Boolean) {
+        datastore.updateData {
+            it.copy(useSystemFont = enabled)
+        }
+    }
+
     suspend fun markAllAsRead() {
         datastore.updateData { data ->
             data.copy(
