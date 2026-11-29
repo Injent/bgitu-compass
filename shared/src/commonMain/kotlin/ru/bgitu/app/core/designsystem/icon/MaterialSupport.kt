@@ -13,8 +13,8 @@ val Icons.MaterialSupport: ImageVector
         }
         _MaterialSupport = ImageVector.Builder(
             name = "MaterialSupport",
-            defaultWidth = 12.dp,
-            defaultHeight = 12.dp,
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
             viewportWidth = 20f,
             viewportHeight = 20f
         ).apply {

@@ -24,7 +24,7 @@ import ru.bgitu.app.core.designsystem.component.AppCardDefaults
 import ru.bgitu.app.core.designsystem.component.BackButton
 import ru.bgitu.app.core.designsystem.component.GroupStyledText
 import ru.bgitu.app.core.designsystem.component.SwitchableOption
-import ru.bgitu.app.core.designsystem.icon.Calendar16
+import ru.bgitu.app.core.designsystem.icon.MaterialSupport
 import ru.bgitu.app.core.designsystem.icon.Clock
 import ru.bgitu.app.core.designsystem.icon.Icons
 import ru.bgitu.app.core.designsystem.icon.Teacher
@@ -119,7 +119,7 @@ private fun DataSettingsScreenContent(
                 checked = settings.showMaterialAid,
                 onCheckedChange = onSetShowMaterialAid,
                 shape = AppCardDefaults.SingleCard,
-                icon = Icons.Calendar16
+                icon = Icons.MaterialSupport
             )
 
             GroupStyledText(text = stringResource(Res.string.feature_settings_misc))
