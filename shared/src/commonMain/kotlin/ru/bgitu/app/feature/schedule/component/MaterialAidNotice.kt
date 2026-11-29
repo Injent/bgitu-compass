@@ -6,12 +6,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -42,8 +47,8 @@ import ru.bgitu.app.core.network.model.ScheduleConfigDto
 import ru.bgitu.app.core.utilui.formatTextWithLinks
 import ru.bgitu.app.platform.rememberOpenBrowser
 import ru.bgitu.app.resources.Res
-import ru.bgitu.app.resources.feature_schedule_materialAid
 import ru.bgitu.app.resources.feature_notifications_moreDetails
+import ru.bgitu.app.resources.feature_schedule_materialAid
 
 @Composable
 fun MaterialAidNotice(
@@ -102,16 +107,26 @@ fun MaterialAidNotice(
                 inlineContent = materialAidInlineContent,
                 style = MaterialTheme.typography.bodyMedium,
                 color = AppTheme.colorScheme.foreground1,
+                modifier = Modifier.weight(1f),
             )
-            Spacer(Modifier.weight(1f))
             if (detailsUrl != null) {
                 TextButton(
                     onClick = { openBrowser(detailsUrl) },
                     colors = ButtonDefaults.textButtonColors(contentColor = brandColor),
                     modifier = Modifier
+                        .sizeIn(minWidth = 104.dp, minHeight = 48.dp)
                         .align(Alignment.CenterVertically)
                 ) {
-                    Text(text = stringResource(Res.string.feature_notifications_moreDetails))
+                    BasicText(
+                        text = stringResource(Res.string.feature_notifications_moreDetails),
+                        style = LocalTextStyle.current.copy(color = LocalContentColor.current),
+                        maxLines = 1,
+                        softWrap = false,
+                        autoSize = TextAutoSize.StepBased(
+                            minFontSize = 10.sp,
+                            maxFontSize = LocalTextStyle.current.fontSize,
+                        ),
+                    )
                 }
             }
         }

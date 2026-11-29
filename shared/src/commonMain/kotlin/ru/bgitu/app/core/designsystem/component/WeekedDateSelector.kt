@@ -54,7 +54,6 @@ import ru.bgitu.app.core.utilui.observeTime
 import ru.bgitu.app.core.utilui.taperedBorder
 import kotlin.time.Duration.Companion.minutes
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun WeekedDateSelector(
     dates: List<LocalDate>,
@@ -204,7 +203,7 @@ private fun DateItem(
                         }.format(date)
                     },
                     maxLines = 1,
-                    style = MaterialTheme.typography.labelMedium,
+                    style = MaterialTheme.typography.labelLarge,
                     color = contentColor.copy(alpha = 0.8f),
                     textAlign = TextAlign.Center
                 )

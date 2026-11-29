@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -41,17 +42,24 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.platform.LocalDensity
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.ParagraphStyle
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -73,6 +81,7 @@ import ru.bgitu.app.core.designsystem.theme.AppTheme
 import ru.bgitu.app.core.model.LessonItem
 import ru.bgitu.app.core.util.now
 import ru.bgitu.app.core.utilui.localizedLocation
+import ru.bgitu.app.core.utilui.nonScaledSp
 import ru.bgitu.app.core.utilui.observeTime
 import ru.bgitu.app.feature.teachers.schedule.component.GroupName
 import kotlin.time.Duration.Companion.seconds
@@ -93,6 +102,24 @@ fun LessonCard(
         }
     }
     var expanded by rememberSaveable { mutableStateOf(lesson is LessonItem.Teacher) }
+    val textMeasurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val subjectStyle = MaterialTheme.typography.bodyLarge
+    val detailsStyle = MaterialTheme.typography.bodyMedium
+    val subjectDetailsSpacing = 2.sp.nonScaledSp
+    val subjectSpaceWidth = textMeasurer.measure(" ", subjectStyle).getHorizontalPosition(1, true)
+    val detailsSpaceWidth = textMeasurer.measure(" ", detailsStyle).getHorizontalPosition(1, true)
+    val detailsTextIndent = with(density) {
+        (detailsStyle.fontSize.toPx() + detailsSpaceWidth).toSp()
+    }
+    val subjectTextIndent = with(density) {
+        (detailsTextIndent.toPx() - (subjectStyle.fontSize * 1.1f).toPx() - subjectSpaceWidth).toSp()
+    }
+    val numberOffset = with(density) {
+        ((detailsStyle.fontSize.toPx() - (subjectStyle.fontSize * 1.1f).toPx()) / 2 -
+            subjectTextIndent.toPx()).toDp()
+    }
+    val inlineContent = remember(numberOffset) { createLessonInlineContent(numberOffset) }
 
     AppCard(
         onClick = {
@@ -125,10 +152,32 @@ fun LessonCard(
                         append(" ")
                     }
                     append(lesson.subjectName)
+                    addStyle(
+                        ParagraphStyle(
+                            textIndent = TextIndent(
+                                firstLine = if (lessonNumberId != null) subjectTextIndent else detailsTextIndent,
+                                restLine = detailsTextIndent,
+                            )
+                        ),
+                        start = 0,
+                        end = length,
+                    )
+                    withStyle(
+                        ParagraphStyle(
+                            lineHeight = subjectDetailsSpacing,
+                            lineHeightStyle = LineHeightStyle(
+                                alignment = LineHeightStyle.Alignment.Top,
+                                trim = LineHeightStyle.Trim.None,
+                            ),
+                        )
+                    ) {
+                        withStyle(SpanStyle(fontSize = subjectDetailsSpacing)) {
+                            append(' ')
+                        }
+                    }
 
                     if (lesson is LessonItem.Student) {
                         lesson.lesson.teacher.takeIf { it.isNotEmpty() }?.let { teacherName ->
-                            appendLine()
                             withLink(
                                 LinkAnnotation.Clickable(
                                     tag = "teacher",
@@ -145,6 +194,7 @@ fun LessonCard(
                                 append(" ")
                                 append(teacherName)
                             }
+                            appendLine()
                         }
                     }
 
@@ -152,7 +202,6 @@ fun LessonCard(
                         MaterialTheme.typography.bodyMedium.toSpanStyle()
                             .copy(color = AppTheme.colorScheme.foreground2)
                     ) {
-                        appendLine()
                         if (lesson.building.equals("ДОТ", true)) {
                             appendInlineContent(PC_ID)
                         } else {
@@ -170,7 +219,7 @@ fun LessonCard(
                 color = AppTheme.colorScheme.foreground1,
                 modifier = Modifier.weight(1f),
                 overflow = TextOverflow.Ellipsis,
-                inlineContent = lessonInlineContent
+                inlineContent = inlineContent
             )
             Column(
                 Modifier
@@ -196,9 +245,9 @@ fun LessonCard(
                     fontSize = 12.sp,
                     color = AppTheme.colorScheme.foreground2,
                     lineHeight = 12.sp,
-                    inlineContent = lessonInlineContent,
+                    inlineContent = inlineContent,
                     modifier = Modifier
-                        .background(AppTheme.colorScheme.background1Container, CircleShape)
+                        .background(AppTheme.colorScheme.background1Container, LessonTypeShape)
                         .padding(
                             horizontal = 5.dp,
                             vertical = 3.dp
@@ -338,7 +387,7 @@ private fun LessonNumberSymbol(
             .fillMaxSize()
             .background(
                 color = AppTheme.colorScheme.background1Container,
-                shape = RoundedCornerShape(6.dp)
+                shape = LessonBadgeShape
             )
     ) {
         Text(
@@ -352,6 +401,9 @@ private fun LessonNumberSymbol(
     }
 }
 
+private val LessonBadgeShape = RoundedCornerShape(7.dp)
+private val LessonTypeShape = RoundedCornerShape(10.dp)
+
 private const val BUILDING_ID = "building"
 private const val PERSON_CARD_ID = "person_card"
 private const val FLASK_ID = "flask"
@@ -364,12 +416,12 @@ private const val LESSON_4 = "lesson4"
 private const val LESSON_5 = "lesson5"
 private const val LESSON_6 = "lesson6"
 
-private val lessonInlineContent = mapOf(
+private fun createLessonInlineContent(numberOffset: Dp) = mapOf(
     BUILDING_ID to InlineTextContent(
         placeholder = Placeholder(
             width = 1.em,
             height = 1.em,
-            placeholderVerticalAlign = PlaceholderVerticalAlign.TextBottom
+            placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter
         )
     ) {
         Icon(
@@ -383,7 +435,7 @@ private val lessonInlineContent = mapOf(
         placeholder = Placeholder(
             width = 1.em,
             height = 1.em,
-            placeholderVerticalAlign = PlaceholderVerticalAlign.TextBottom
+            placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter
         )
     ) {
         Icon(
@@ -439,54 +491,54 @@ private val lessonInlineContent = mapOf(
         placeholder = Placeholder(
             width = 1.1.em,
             height = 1.1.em,
-            placeholderVerticalAlign = PlaceholderVerticalAlign.Center
+            placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter
         )
     ) {
-        LessonNumberSymbol(1)
+        LessonNumberSymbol(1, Modifier.offset(x = numberOffset))
     },
     LESSON_2 to InlineTextContent(
         placeholder = Placeholder(
             width = 1.1.em,
             height = 1.1.em,
-            placeholderVerticalAlign = PlaceholderVerticalAlign.Center
+            placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter
         )
     ) {
-        LessonNumberSymbol(2)
+        LessonNumberSymbol(2, Modifier.offset(x = numberOffset))
     },
     LESSON_3 to InlineTextContent(
         placeholder = Placeholder(
             width = 1.1.em,
             height = 1.1.em,
-            placeholderVerticalAlign = PlaceholderVerticalAlign.Center
+            placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter
         )
     ) {
-        LessonNumberSymbol(3)
+        LessonNumberSymbol(3, Modifier.offset(x = numberOffset))
     },
     LESSON_4 to InlineTextContent(
         placeholder = Placeholder(
             width = 1.1.em,
             height = 1.1.em,
-            placeholderVerticalAlign = PlaceholderVerticalAlign.Center
+            placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter
         )
     ) {
-        LessonNumberSymbol(4)
+        LessonNumberSymbol(4, Modifier.offset(x = numberOffset))
     },
     LESSON_5 to InlineTextContent(
         placeholder = Placeholder(
             width = 1.1.em,
             height = 1.1.em,
-            placeholderVerticalAlign = PlaceholderVerticalAlign.Center
+            placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter
         )
     ) {
-        LessonNumberSymbol(5)
+        LessonNumberSymbol(5, Modifier.offset(x = numberOffset))
     },
     LESSON_6 to InlineTextContent(
         placeholder = Placeholder(
             width = 1.1.em,
             height = 1.1.em,
-            placeholderVerticalAlign = PlaceholderVerticalAlign.Center
+            placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter
         )
     ) {
-        LessonNumberSymbol(6)
+        LessonNumberSymbol(6, Modifier.offset(x = numberOffset))
     },
 )
