@@ -24,8 +24,8 @@ configure<ApplicationExtension> {
         targetSdk {
             version = release(36)
         }
-        versionCode = 23
-        versionName = "21.11.28"
+        versionCode = 24
+        versionName = "26.11.29"
 
         buildConfigField("String", "BASE_URL", "\"https://compass.bgitu.ru\"")
 
