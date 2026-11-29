@@ -23,8 +23,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import ru.bgitu.app.core.designsystem.component.AppCardDefaults
@@ -34,6 +32,7 @@ import ru.bgitu.app.core.designsystem.icon.Icons
 import ru.bgitu.app.core.designsystem.theme.AppTheme
 import ru.bgitu.app.core.model.Group
 import ru.bgitu.app.core.utilui.LocalFeatures
+import ru.bgitu.app.platform.rememberNavigationHaptic
 
 @Composable
 internal fun GroupTabs(
@@ -43,7 +42,7 @@ internal fun GroupTabs(
     onClickSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val haptic = LocalHapticFeedback.current
+    val navigationHaptic = rememberNavigationHaptic()
 
     Row(
         horizontalArrangement = Arrangement.spacedBy(2.dp),
@@ -98,12 +97,12 @@ internal fun GroupTabs(
                         shape = CircleShape,
                         selected = group == selectedGroup,
                         onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                            if (group != selectedGroup) navigationHaptic()
                             onSelect(group)
                         }
                     ) {
                         Text(
-                            text = group.name,
+                            text = group.name
                         )
                     }
                 }

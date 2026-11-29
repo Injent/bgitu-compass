@@ -5,6 +5,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -104,6 +105,7 @@ import ru.bgitu.app.feature.schedule.component.formatStatusDuration
 import ru.bgitu.app.feature.schedule.component.getScheduleStatus
 import ru.bgitu.app.feature.teachers.TeacherScheduleKey
 import ru.bgitu.app.navigation.Navigator
+import ru.bgitu.app.platform.rememberNavigationHaptic
 import ru.bgitu.app.ui.EntryProvider
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -204,6 +206,22 @@ fun ScheduleScreenContent(
     )
     val features = LocalFeatures.current
     val showGroups = uiState.groups.isNotEmpty() && uiState.scheduleState !is ScheduleState.Dropped
+    val navigationHaptic = rememberNavigationHaptic()
+    val schedulePager = dateSelectorState.schedulePager
+    val isPagerDragged by schedulePager.interactionSource.collectIsDraggedAsState()
+
+    LaunchedEffect(schedulePager, navigationHaptic) {
+        var previousPage = schedulePager.currentPage
+        var userSwipe = false
+        snapshotFlow {
+            Triple(schedulePager.currentPage, isPagerDragged, schedulePager.isScrollInProgress)
+        }.collect { (page, dragged, scrolling) ->
+            if (dragged) userSwipe = true
+            if (page != previousPage && userSwipe) navigationHaptic()
+            previousPage = page
+            if (!scrolling) userSwipe = false
+        }
+    }
 
     ru.bgitu.app.platform.NotificationPermissionPrompt(uiState.showNotificationsDialog, onHideNotificationsDialog)
 

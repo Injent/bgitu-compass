@@ -4,22 +4,21 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import ru.bgitu.app.core.designsystem.icon.ArrowBack
 import ru.bgitu.app.core.designsystem.icon.Icons
 import ru.bgitu.app.core.designsystem.theme.AppTheme
+import ru.bgitu.app.platform.rememberNavigationHaptic
 
 @Composable
 fun BackButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val hapticFeedback = LocalHapticFeedback.current
+    val navigationHaptic = rememberNavigationHaptic()
 
     IconButton(
         onClick = {
-            hapticFeedback.performHapticFeedback(HapticFeedbackType.ContextClick)
+            navigationHaptic()
             onClick()
         },
         modifier = modifier

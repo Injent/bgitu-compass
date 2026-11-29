@@ -33,8 +33,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -49,6 +47,7 @@ import ru.bgitu.app.core.designsystem.theme.AppTheme
 import ru.bgitu.app.core.utilui.LocalFeatures
 import ru.bgitu.app.core.utilui.TaperedBorderSide
 import ru.bgitu.app.core.utilui.taperedBorder
+import ru.bgitu.app.platform.rememberNavigationHaptic
 import kotlin.math.roundToInt
 
 @Composable
@@ -120,7 +119,7 @@ fun AppNavItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val hapticFeedback = LocalHapticFeedback.current
+    val navigationHaptic = rememberNavigationHaptic()
     val offsetY = remember { Animatable(0f) }
     val scale = remember { Animatable(1f) }
     val scope = rememberCoroutineScope()
@@ -135,7 +134,7 @@ fun AppNavItem(
         modifier = modifier
             .height(54.dp)
             .clickable(enabled = !selected, indication = null, interactionSource = null) {
-                hapticFeedback.performHapticFeedback(HapticFeedbackType.ContextClick)
+                navigationHaptic()
                 onClick()
                 scope.launch(NonCancellable) {
                     scale.animateTo(
