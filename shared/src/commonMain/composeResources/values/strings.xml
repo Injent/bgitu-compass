@@ -72,7 +72,7 @@
     <string name="feature_settings_allow">Allow</string>
     <string name="feature_settings_allowNotifications">Allow notifications</string>
     <string name="feature_settings_wantToReceiveNotifications">Do you want to receive notifications?</string>
-    <string name="feature_settings_allowNotifications_description">We won\'t spam you. Notifications are needed so you can find out about schedule changes and view the schedule via Live Update notification</string>
+    <string name="feature_settings_allowNotifications_description">We won't spam you. Notifications are needed so you can find out about schedule changes and view the schedule via Live Update notification</string>
     <string name="feature_settings_userAgreement">User Agreement</string>
     <string name="feature_settings_notifications">Notifications</string>
     <string name="feature_settings_notifications_description">Current classes, announcements</string>
@@ -163,8 +163,8 @@
 
     <string name="time_now">Now</string>
     <string name="feature_widget_transparency">Transparency</string>
-    <string name="feature_settings_shouldShowTomorrowSchedule_description">Show tomorrow\'s schedule if today\'s classes are already over</string>
-    <string name="feature_settings_shouldShowTomorrowSchedule">Show tomorrow\'s schedule</string>
+    <string name="feature_settings_shouldShowTomorrowSchedule_description">Show tomorrow's schedule if today's classes are already over</string>
+    <string name="feature_settings_shouldShowTomorrowSchedule">Show tomorrow's schedule</string>
     <string name="feature_update_updateAvailable">Update available</string>
     <string name="feature_update_downloading">Downloading…</string>
     <string name="feature_update_updateFailed">Download again</string>
@@ -187,18 +187,18 @@
     <string name="feature_news_noNews">No news yet</string>
 
     <plurals name="minutes_ago">
-        <item quantity="one">%d minute ago</item>
-        <item quantity="other">%d minutes ago</item>
+        <item quantity="one">%1$d minute ago</item>
+        <item quantity="other">%1$d minutes ago</item>
     </plurals>
 
     <plurals name="hours_ago">
-        <item quantity="one">%d hour ago</item>
-        <item quantity="other">%d hours ago</item>
+        <item quantity="one">%1$d hour ago</item>
+        <item quantity="other">%1$d hours ago</item>
     </plurals>
 
     <plurals name="days_ago">
-        <item quantity="one">%d day ago</item>
-        <item quantity="other">%d days ago</item>
+        <item quantity="one">%1$d day ago</item>
+        <item quantity="other">%1$d days ago</item>
     </plurals>
 
     <string name="today_at">Today at %1$s</string>
@@ -210,7 +210,7 @@
     </plurals>
     <string name="cancel">Cancel</string>
     <string name="search_go">Search</string>
-    <string name="feature_settings_profkom">Trade union</string>
+    <string name="feature_settings_profkom">Student union</string>
     <string name="feature_settings_materialAid">Financial aid</string>
     <string name="feature_settings_materialAid_description">Show application dates for financial aid.</string>
     <string name="feature_schedule_materialAid">Financial aid</string>
