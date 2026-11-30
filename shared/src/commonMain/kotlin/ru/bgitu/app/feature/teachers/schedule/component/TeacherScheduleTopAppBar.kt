@@ -1,7 +1,6 @@
 package ru.bgitu.app.feature.teachers.schedule.component
 
 import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
@@ -28,6 +27,7 @@ import ru.bgitu.app.core.designsystem.component.BackButton
 import ru.bgitu.app.core.designsystem.theme.AppTheme
 import ru.bgitu.app.core.model.Teacher
 import ru.bgitu.app.core.utilui.LocalFeatures
+import ru.bgitu.app.core.utilui.verticalGradientBackground
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -80,7 +80,7 @@ fun TeacherScheduleTopAppBar(
                         },
                         performanceMode = if (features.highQualityBlur) HazePerformanceMode.Quality else HazePerformanceMode.Performance,
                     )
-                } else Modifier.background(AppTheme.colorScheme.background2)
+                } else Modifier.verticalGradientBackground(AppTheme.colorScheme.background2)
             )
     )
 }

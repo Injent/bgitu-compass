@@ -58,6 +58,7 @@ import ru.bgitu.app.feature.groups.groupsGraph
 import ru.bgitu.app.feature.notifications.notificationsScreen
 import ru.bgitu.app.feature.notifications.openNotifications
 import ru.bgitu.app.feature.schedule.scheduleScreen
+import ru.bgitu.app.feature.schedule.ScheduleKey
 import ru.bgitu.app.feature.settings.settingsGraph
 import ru.bgitu.app.feature.teachers.teachersGraph
 import ru.bgitu.app.feature.update.updateScreen
@@ -75,7 +76,9 @@ fun App(
     openNotificationsEvent: OneTimeEvent<Unit>? = null,
 ) {
     val hazeState = rememberHazeState()
+    val scheduleHazeState = rememberHazeState()
     val features = LocalFeatures.current
+    val isScheduleScreen = appState.navigationState.currentKey == ScheduleKey
     val density = LocalDensity.current
     var externalPadding by remember { mutableStateOf(PaddingValues()) }
     val navigationBarsPadding = WindowInsets.navigationBars.asPaddingValues()
@@ -91,6 +94,7 @@ fun App(
     val entryProvider = entryProvider {
         scheduleScreen(
             navigator = navigator,
+            hazeState = scheduleHazeState,
             groupId = launchParams.groupId,
             date = launchParams.date
         )
@@ -127,7 +131,7 @@ fun App(
                 }
 
                 AppNavigationBar(
-                    hazeState = hazeState,
+                    hazeState = if (isScheduleScreen) scheduleHazeState else hazeState,
                     selectedTabIndex = routes.indexOfFirst { it.key == appState.navigationState.topLevelRoute }.coerceAtLeast(0),
                     modifier = Modifier
                         .navigationBarsPadding()
@@ -173,7 +177,7 @@ fun App(
                             sharedTransitionScope = this,
                             onBack = { navigator.goBack() },
                             modifier = Modifier.then(
-                                if (features.blurEnabled) {
+                                if (features.blurEnabled && !isScheduleScreen) {
                                     Modifier.hazeSource(state = hazeState)
                                 } else Modifier
                             )

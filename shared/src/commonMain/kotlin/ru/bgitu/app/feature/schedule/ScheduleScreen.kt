@@ -3,15 +3,21 @@ package ru.bgitu.app.feature.schedule
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.EaseIn
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -41,13 +47,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.platform.LocalDensity
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import dev.chrisbanes.haze.HazeProgressive
+import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazePerformanceMode
 import dev.chrisbanes.haze.blur.hazeBlur
@@ -90,6 +99,7 @@ import ru.bgitu.app.core.utilui.component.LargeStatusCard
 import ru.bgitu.app.core.utilui.component.LoadingIndicatorBox
 import ru.bgitu.app.core.utilui.observeTime
 import ru.bgitu.app.core.utilui.plus
+import ru.bgitu.app.core.utilui.verticalGradientBackground
 import ru.bgitu.app.feature.groups.Groups
 import ru.bgitu.app.feature.groups.GroupsSearch
 import ru.bgitu.app.feature.schedule.component.BellSchedule
@@ -115,6 +125,7 @@ data object ScheduleKey : NavKey
 
 fun EntryProvider.scheduleScreen(
     navigator: Navigator,
+    hazeState: HazeState,
     groupId: Int? = null,
     date: LocalDate? = null
 ) {
@@ -126,6 +137,7 @@ fun EntryProvider.scheduleScreen(
         }
         ScheduleScreen(
             viewModel = viewModel,
+            hazeState = hazeState,
             onNavigateToNotifications = navigator::openNotifications,
             onNavigateToGroups = { navigator.navigate(Groups) },
             onNavigateToGroupsSearch = {
@@ -141,6 +153,7 @@ fun EntryProvider.scheduleScreen(
 @Composable
 private fun ScheduleScreen(
     viewModel: ScheduleViewModel,
+    hazeState: HazeState,
     onNavigateToNotifications: () -> Unit,
     onNavigateToGroups: () -> Unit,
     onNavigateToGroupsSearch: () -> Unit,
@@ -167,6 +180,7 @@ private fun ScheduleScreen(
 
     ScheduleScreenContent(
         uiState = uiState,
+        hazeState = hazeState,
         dateSelectorState = dateSelectorState,
         onSelectGroup = viewModel::onSelectGroup,
         onNavigateToNotifications = onNavigateToNotifications,
@@ -195,16 +209,17 @@ fun ScheduleScreenContent(
     onNavigateToGroupsSearch: () -> Unit,
     onScheduleDropped: () -> Unit,
     onNavigateToTeacher: (Teacher) -> Unit,
-    onHideNotificationsDialog: () -> Unit
+    onHideNotificationsDialog: () -> Unit,
+    hazeState: HazeState = rememberHazeState()
 ) {
     val now by observeTime { 1.minutes }
-    val hazeState = rememberHazeState()
     var blurTopAppBar by rememberSaveable { mutableStateOf(false) }
     var bellScheduleExpanded by rememberSaveable { mutableStateOf(false) }
     val blurAlpha by animateFloatAsState(
         if (blurTopAppBar) 1f else 0f,
     )
     val features = LocalFeatures.current
+    val isImeVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     val showGroups = uiState.groups.isNotEmpty() && uiState.scheduleState !is ScheduleState.Dropped
     val navigationHaptic = rememberNavigationHaptic()
     val schedulePager = dateSelectorState.schedulePager
@@ -245,7 +260,10 @@ fun ScheduleScreenContent(
                                 },
                                 performanceMode = if (features.highQualityBlur) HazePerformanceMode.Quality else HazePerformanceMode.Performance,
                             )
-                        } else Modifier.background(AppTheme.colorScheme.background2)
+                        } else Modifier.verticalGradientBackground(
+                            color = AppTheme.colorScheme.background2,
+                            alpha = blurAlpha
+                        )
                     )
                     .statusBarsPadding()
             ) {
@@ -259,7 +277,7 @@ fun ScheduleScreenContent(
 
                 DateSelectorPager(
                     state = dateSelectorState,
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = ScheduleSectionSpacing),
                     showGlance = blurTopAppBar,
                     hasIndicator = { uiState.materialAidConfig?.receptionOn(it)?.enabled == true },
                     modifier = Modifier
@@ -286,12 +304,19 @@ fun ScheduleScreenContent(
             }
         }
     ) { innerPadding ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
         ) {
             AnimatedContent(
-                targetState = uiState.loading
+                targetState = uiState.loading,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .then(
+                        if (features.blurEnabled) {
+                            Modifier.hazeSource(hazeState)
+                        } else Modifier
+                    )
             ) { isLoading ->
                 when {
                     isLoading -> LoadingContent()
@@ -316,11 +341,6 @@ fun ScheduleScreenContent(
                             beyondViewportPageCount = 1,
                             modifier = Modifier
                                 .fillMaxSize()
-                                .then(
-                                    if (features.blurEnabled) {
-                                        Modifier.hazeSource(hazeState)
-                                    } else Modifier
-                                )
                         ) { page ->
                             val scheduleDate = remember(page, dateSelectorState.anchorDate) {
                                 calculateScheduleDate(page, dateSelectorState.anchorDate)
@@ -366,6 +386,48 @@ fun ScheduleScreenContent(
                     }
                 }
             }
+
+            Spacer(
+                Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.BottomStart)
+                    .zIndex(1f)
+                    .height(
+                        maxOf(
+                            innerPadding.calculateBottomPadding(),
+                            LocalExternalPadding.current.calculateBottomPadding() +
+                                WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+                        )
+                    )
+                    .then(
+                        if (features.blurEnabled) {
+                            Modifier.hazeBlur(
+                                input = HazeInput.Sources(hazeState),
+                                style = HazeMaterials.regular(AppTheme.colorScheme.background2).then {
+                                    blurRadius(15.dp)
+                                    progressive(
+                                        HazeProgressive.verticalGradient(
+                                            startIntensity = 0f,
+                                            endIntensity = 1f,
+                                            easing = EaseIn
+                                        )
+                                    )
+                                    blurEnabled(features.highQualityBlur)
+                                    alpha(if (isImeVisible) 0f else 1f)
+                                },
+                                performanceMode = if (features.highQualityBlur) {
+                                    HazePerformanceMode.Quality
+                                } else {
+                                    HazePerformanceMode.Performance
+                                }
+                            )
+                        } else Modifier.verticalGradientBackground(
+                            color = AppTheme.colorScheme.background2,
+                            fromBottom = true,
+                            alpha = if (isImeVisible) 0f else 1f
+                        )
+                    )
+            )
         }
     }
 }
@@ -422,9 +484,10 @@ private fun SuccessContent(
                 Text(text = "0".repeat(5), style = MaterialTheme.typography.bodyLarge)
             }
         ) { minTimeSize ->
+            val itemSpacing = 3.dp
             LazyColumn(
                 state = state,
-                verticalArrangement = Arrangement.spacedBy(3.dp),
+                verticalArrangement = Arrangement.spacedBy(itemSpacing),
                 contentPadding = innerPadding + PaddingValues(bottom = 16.dp),
                 modifier = theModifier
                     .fillMaxSize()
@@ -435,7 +498,9 @@ private fun SuccessContent(
                         MaterialAidNotice(
                             config = materialAidConfig,
                             reception = reception,
-                            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = ScheduleSectionSpacing - itemSpacing)
                         )
                     }
                 }
@@ -508,7 +573,12 @@ private fun SuccessContent(
             state = state,
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = if (reception != null) Arrangement.Top else Arrangement.Center,
-            contentPadding = innerPadding + PaddingValues(horizontal = 16.dp, vertical = 16.dp),
+            contentPadding = innerPadding + PaddingValues(
+                start = 16.dp,
+                top = if (reception != null) 0.dp else 16.dp,
+                end = 16.dp,
+                bottom = 16.dp
+            ),
             modifier = theModifier
                 .fillMaxSize()
                 .navigationBarsPadding()
@@ -518,7 +588,7 @@ private fun SuccessContent(
                     MaterialAidNotice(
                         config = materialAidConfig,
                         reception = reception,
-                        modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)
+                        modifier = Modifier.fillMaxWidth().padding(bottom = ScheduleSectionSpacing)
                     )
                 }
             }
@@ -670,3 +740,5 @@ private fun getValueFromProgress(progress: Float, min: Float, max: Float): Float
 }
 
 private fun LocalDate.isMay9(): Boolean = day == 9 && month == Month.MAY
+
+private val ScheduleSectionSpacing = 10.dp

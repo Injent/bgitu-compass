@@ -1,7 +1,6 @@
 package ru.bgitu.app.core.utilui.component
 
 import androidx.compose.animation.core.EaseInQuart
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -22,6 +21,7 @@ import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.blur.materials.HazeMaterials
 import ru.bgitu.app.core.designsystem.theme.AppTheme
 import ru.bgitu.app.core.utilui.LocalFeatures
+import ru.bgitu.app.core.utilui.verticalGradientBackground
 
 @Composable
 fun BlurredTopAppBar(
@@ -64,7 +64,7 @@ fun BlurredTopAppBar(
                         },
                         performanceMode = if (features.highQualityBlur) HazePerformanceMode.Quality else HazePerformanceMode.Performance,
                     )
-                } else Modifier.background(AppTheme.colorScheme.background2)
+                } else Modifier.verticalGradientBackground(AppTheme.colorScheme.background2)
             )
     )
 }

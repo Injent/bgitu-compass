@@ -5,7 +5,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.EaseInQuart
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -46,6 +45,7 @@ import ru.bgitu.app.core.designsystem.theme.AppTheme
 import ru.bgitu.app.core.utilui.LocalFeatures
 import ru.bgitu.app.core.utilui.TaperedBorderSide
 import ru.bgitu.app.core.utilui.taperedBorder
+import ru.bgitu.app.core.utilui.verticalGradientBackground
 
 @Composable
 fun SearchTopAppBar(
@@ -76,7 +76,7 @@ fun SearchTopAppBar(
                         },
                         performanceMode = if (features.highQualityBlur) HazePerformanceMode.Quality else HazePerformanceMode.Performance,
                     )
-                } else Modifier.background(AppTheme.colorScheme.background2)
+                } else Modifier.verticalGradientBackground(AppTheme.colorScheme.background2)
             )
             .statusBarsPadding()
             .padding(horizontal = 16.dp)

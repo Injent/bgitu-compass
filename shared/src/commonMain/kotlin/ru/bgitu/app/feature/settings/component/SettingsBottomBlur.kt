@@ -1,7 +1,6 @@
 package ru.bgitu.app.feature.settings.component
 
 import androidx.compose.animation.core.EaseIn
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -25,6 +24,7 @@ import dev.chrisbanes.haze.blur.materials.HazeMaterials
 import ru.bgitu.app.core.designsystem.theme.AppTheme
 import ru.bgitu.app.core.utilui.LocalExternalPadding
 import ru.bgitu.app.core.utilui.LocalFeatures
+import ru.bgitu.app.core.utilui.verticalGradientBackground
 
 @Composable
 internal fun BoxScope.SettingsBottomBlur(hazeState: HazeState) {
@@ -62,7 +62,11 @@ internal fun BoxScope.SettingsBottomBlur(hazeState: HazeState) {
                             HazePerformanceMode.Performance
                         }
                     )
-                } else Modifier.background(AppTheme.colorScheme.background2)
+                } else Modifier.verticalGradientBackground(
+                    color = AppTheme.colorScheme.background2,
+                    fromBottom = true,
+                    alpha = if (isImeVisible) 0f else 1f
+                )
             )
     )
 }

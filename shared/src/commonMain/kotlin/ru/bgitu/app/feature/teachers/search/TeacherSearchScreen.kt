@@ -4,7 +4,6 @@ import ru.bgitu.app.platform.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.EaseIn
 import androidx.compose.animation.core.EaseInQuart
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -64,9 +63,9 @@ import ru.bgitu.app.core.model.Teacher
 import ru.bgitu.app.core.utilui.LocalExternalPadding
 import ru.bgitu.app.core.utilui.LocalFeatures
 import ru.bgitu.app.core.utilui.component.LoadingIndicatorBox
-import ru.bgitu.app.core.utilui.LocalFeatures
 import ru.bgitu.app.core.utilui.component.SearchTopAppBar
 import ru.bgitu.app.core.utilui.plus
+import ru.bgitu.app.core.utilui.verticalGradientBackground
 import ru.bgitu.app.feature.teachers.SHARED_TRANSITION_KEY_SEARCHBAR
 import ru.bgitu.app.feature.teachers.component.TeacherSearchResultCard
 import ru.bgitu.app.navigation.LocalResultStore
@@ -183,7 +182,11 @@ private fun TeachersSearchScreenContent(
                                 },
                                 performanceMode = if (features.highQualityBlur) HazePerformanceMode.Quality else HazePerformanceMode.Performance,
                             )
-                        } else Modifier.background(AppTheme.colorScheme.background2)
+                        } else Modifier.verticalGradientBackground(
+                            color = AppTheme.colorScheme.background2,
+                            fromBottom = true,
+                            alpha = if (isImeVisible) 0f else 1f
+                        )
                     )
             )
         }

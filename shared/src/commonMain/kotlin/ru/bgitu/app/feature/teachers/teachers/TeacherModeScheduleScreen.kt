@@ -3,7 +3,6 @@ package ru.bgitu.app.feature.teachers.teachers
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -73,6 +72,7 @@ import ru.bgitu.app.core.utilui.component.LargeStatusCard
 import ru.bgitu.app.core.utilui.component.LoadingIndicatorBox
 import ru.bgitu.app.core.utilui.observeTime
 import ru.bgitu.app.core.utilui.plus
+import ru.bgitu.app.core.utilui.verticalGradientBackground
 import ru.bgitu.app.feature.schedule.component.BellSchedule
 import ru.bgitu.app.feature.schedule.component.LessonItem
 import ru.bgitu.app.feature.schedule.component.LessonVisualData
@@ -149,7 +149,10 @@ fun TeacherModeScheduleScreenContent(
                                 },
                                 performanceMode = if (features.highQualityBlur) HazePerformanceMode.Quality else HazePerformanceMode.Performance,
                             )
-                        } else Modifier.background(AppTheme.colorScheme.background2)
+                        } else Modifier.verticalGradientBackground(
+                            color = AppTheme.colorScheme.background2,
+                            alpha = blurAlpha
+                        )
                     )
                     .statusBarsPadding()
             ) {

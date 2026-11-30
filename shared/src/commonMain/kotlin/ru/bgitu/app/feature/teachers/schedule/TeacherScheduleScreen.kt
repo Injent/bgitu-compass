@@ -6,7 +6,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.EaseIn
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -65,6 +64,7 @@ import ru.bgitu.app.core.utilui.LocalFeatures
 import ru.bgitu.app.core.utilui.MeasureComposable
 import ru.bgitu.app.core.utilui.component.LoadingIndicatorBox
 import ru.bgitu.app.core.utilui.plus
+import ru.bgitu.app.core.utilui.verticalGradientBackground
 import ru.bgitu.app.feature.teachers.schedule.component.TeacherLessonDate
 import ru.bgitu.app.feature.teachers.schedule.component.TeacherLessonDayGroup
 import ru.bgitu.app.feature.teachers.schedule.component.TeacherScheduleTopAppBar
@@ -186,7 +186,11 @@ private fun TeacherScheduleScreenContent(
                                     },
                                     performanceMode = if (features.highQualityBlur) HazePerformanceMode.Quality else HazePerformanceMode.Performance,
                                 )
-                            } else Modifier.background(AppTheme.colorScheme.background2)
+                            } else Modifier.verticalGradientBackground(
+                                color = AppTheme.colorScheme.background2,
+                                fromBottom = true,
+                                alpha = if (isImeVisible) 0f else 1f
+                            )
                         )
                 )
             }
