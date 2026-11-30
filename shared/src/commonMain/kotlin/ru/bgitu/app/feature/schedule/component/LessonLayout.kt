@@ -220,6 +220,7 @@ fun LessonItem(
             lesson = lesson,
             date = lessonDate,
             shape = cardShape,
+            isFirst = visualData.isFirst,
             isOngoing = visualData.isOngoing,
             onNavigateToTeacher = onNavigateToTeacher,
             modifier = Modifier

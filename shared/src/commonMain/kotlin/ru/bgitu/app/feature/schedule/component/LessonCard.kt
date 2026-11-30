@@ -14,10 +14,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -25,6 +23,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
@@ -42,23 +41,24 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.SubcomposeLayout
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.ParagraphStyle
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextIndent
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
-import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -91,6 +91,7 @@ fun LessonCard(
     lesson: LessonItem,
     date: LocalDate,
     shape: RoundedCornerShape,
+    isFirst: Boolean,
     isOngoing: Boolean,
     onNavigateToTeacher: () -> Unit,
     modifier: Modifier = Modifier,
@@ -119,7 +120,15 @@ fun LessonCard(
         ((detailsStyle.fontSize.toPx() - (subjectStyle.fontSize * 1.1f).toPx()) / 2 -
             subjectTextIndent.toPx()).toDp()
     }
-    val inlineContent = remember(numberOffset) { createLessonInlineContent(numberOffset) }
+    val numberShape = remember(shape.topStart) {
+        LessonBadgeShape.copy(topStart = LessonBadgeOuterCorner(shape.topStart))
+    }
+    val typeShape = remember(shape.topEnd) {
+        LessonBadgeShape.copy(topEnd = LessonBadgeOuterCorner(shape.topEnd))
+    }
+    val inlineContent = remember(numberOffset, numberShape) {
+        createLessonInlineContent(numberOffset, numberShape)
+    }
 
     AppCard(
         onClick = {
@@ -129,101 +138,40 @@ fun LessonCard(
         shape = shape,
         modifier = modifier,
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp)
-                .height(IntrinsicSize.Min),
-            horizontalArrangement = Arrangement.SpaceBetween
+                .padding(horizontal = 10.dp)
+                .padding(top = if (isFirst) 9.dp else 8.dp, bottom = 8.dp)
         ) {
-            Text(
+            val lessonNumberId = when (lesson.startAt) {
+                LocalTime(8, 20), LocalTime(8, 50) -> LESSON_1
+                LocalTime(10, 5), LocalTime(10, 35) -> LESSON_2
+                LocalTime(11, 50), LocalTime(12, 20) -> LESSON_3
+                LocalTime(14, 0), LocalTime(14, 30) -> LESSON_4
+                LocalTime(15, 45), LocalTime(16, 15) -> LESSON_5
+                LocalTime(17, 30), LocalTime(18, 0) -> LESSON_6
+                else -> null
+            }
+            LessonSubject(
                 text = buildAnnotatedString {
-                    val lessonNumberId = when (lesson.startAt) {
-                        LocalTime(8, 20), LocalTime(8, 50) -> LESSON_1
-                        LocalTime(10, 5), LocalTime(10, 35) -> LESSON_2
-                        LocalTime(11, 50), LocalTime(12, 20) -> LESSON_3
-                        LocalTime(14, 0), LocalTime(14, 30) -> LESSON_4
-                        LocalTime(15, 45), LocalTime(16, 15) -> LESSON_5
-                        LocalTime(17, 30), LocalTime(18, 0) -> LESSON_6
-                        else -> null
-                    }
                     lessonNumberId?.let {
                         appendInlineContent(it)
-                        append(" ")
+                        append('\u00A0')
                     }
                     append(lesson.subjectName)
-                    addStyle(
-                        ParagraphStyle(
-                            textIndent = TextIndent(
-                                firstLine = if (lessonNumberId != null) subjectTextIndent else detailsTextIndent,
-                                restLine = detailsTextIndent,
-                            )
-                        ),
-                        start = 0,
-                        end = length,
-                    )
-                    withStyle(
-                        ParagraphStyle(
-                            lineHeight = subjectDetailsSpacing,
-                            lineHeightStyle = LineHeightStyle(
-                                alignment = LineHeightStyle.Alignment.Top,
-                                trim = LineHeightStyle.Trim.None,
-                            ),
-                        )
-                    ) {
-                        withStyle(SpanStyle(fontSize = subjectDetailsSpacing)) {
-                            append(' ')
-                        }
-                    }
-
-                    if (lesson is LessonItem.Student) {
-                        lesson.lesson.teacher.takeIf { it.isNotEmpty() }?.let { teacherName ->
-                            withLink(
-                                LinkAnnotation.Clickable(
-                                    tag = "teacher",
-                                    linkInteractionListener = { onNavigateToTeacher() },
-                                    styles = TextLinkStyles(
-                                        style = MaterialTheme.typography.bodyMedium.toSpanStyle().copy(
-                                            color = AppTheme.colorScheme.foreground2,
-                                            textDecoration = TextDecoration.None
-                                        )
-                                    )
-                                )
-                            ) {
-                                appendInlineContent(PERSON_CARD_ID)
-                                append(" ")
-                                append(teacherName)
-                            }
-                            appendLine()
-                        }
-                    }
-
-                    withStyle(
-                        MaterialTheme.typography.bodyMedium.toSpanStyle()
-                            .copy(color = AppTheme.colorScheme.foreground2)
-                    ) {
-                        if (lesson.building.equals("ДОТ", true)) {
-                            appendInlineContent(PC_ID)
-                        } else {
-                            appendInlineContent(BUILDING_ID)
-                        }
-                        append(" ")
-                        append(localizedLocation(
-                            building = lesson.building,
-                            classroom = lesson.classroom
-                        ))
-                    }
                 },
-                lineHeight = 20.sp,
-                style = MaterialTheme.typography.bodyLarge,
-                color = AppTheme.colorScheme.foreground1,
-                modifier = Modifier.weight(1f),
-                overflow = TextOverflow.Ellipsis,
-                inlineContent = inlineContent
-            )
-            Column(
-                Modifier
-                    .fillMaxHeight()
+                style = subjectStyle.copy(
+                    lineHeight = 20.sp,
+                    textIndent = TextIndent(
+                        firstLine = if (lessonNumberId != null) subjectTextIndent else detailsTextIndent,
+                        restLine = detailsTextIndent,
+                    ),
+                ),
+                placeholders = lessonNumberId?.let {
+                    listOf(AnnotatedString.Range(inlineContent.getValue(it).placeholder, 0, 1))
+                }.orEmpty(),
+                inlineContent = inlineContent,
             ) {
                 Text(
                     text = buildAnnotatedString {
@@ -237,43 +185,77 @@ fun LessonCard(
                             )
                         )
                         append(" ")
-
                         appendInlineContent(if (lesson.isLecture) OPEN_BOOK_ID else FLASK_ID)
                     },
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = detailsStyle,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 12.sp,
                     color = AppTheme.colorScheme.foreground2,
                     lineHeight = 12.sp,
+                    maxLines = 1,
                     inlineContent = inlineContent,
                     modifier = Modifier
-                        .background(AppTheme.colorScheme.background1Container, LessonTypeShape)
-                        .padding(
-                            horizontal = 5.dp,
-                            vertical = 3.dp
-                        )
+                        .background(AppTheme.colorScheme.background1Container, typeShape)
+                        .padding(horizontal = 5.dp, vertical = 3.dp)
                 )
+            }
 
-                Spacer(Modifier.weight(1f))
+            Spacer(Modifier.height(with(density) { subjectDetailsSpacing.toDp() }))
+
+            Row(verticalAlignment = Alignment.Bottom) {
+                Text(
+                    text = buildAnnotatedString {
+                        if (lesson is LessonItem.Student) {
+                            lesson.lesson.teacher.takeIf { it.isNotEmpty() }?.let { teacherName ->
+                                withLink(
+                                    LinkAnnotation.Clickable(
+                                        tag = "teacher",
+                                        linkInteractionListener = { onNavigateToTeacher() },
+                                        styles = TextLinkStyles(
+                                            style = detailsStyle.toSpanStyle().copy(
+                                                color = AppTheme.colorScheme.foreground2,
+                                                textDecoration = TextDecoration.None
+                                            )
+                                        )
+                                    )
+                                ) {
+                                    appendInlineContent(PERSON_CARD_ID)
+                                    append(" ")
+                                    append(teacherName)
+                                }
+                                appendLine()
+                            }
+                        }
+                        if (lesson.building.equals("ДОТ", true)) {
+                            appendInlineContent(PC_ID)
+                        } else {
+                            appendInlineContent(BUILDING_ID)
+                        }
+                        append(" ")
+                        append(localizedLocation(
+                            building = lesson.building,
+                            classroom = lesson.classroom
+                        ))
+                    },
+                    lineHeight = 20.sp,
+                    style = detailsStyle,
+                    color = AppTheme.colorScheme.foreground2,
+                    modifier = Modifier.weight(1f),
+                    inlineContent = inlineContent
+                )
 
                 if (isExpandable) {
                     val rotation by animateFloatAsState(
                         if (expanded) -90f else 90f
                     )
-
-                    Box(
+                    Icon(
+                        imageVector = Icons.ArrowSmall,
+                        contentDescription = null,
+                        tint = AppTheme.colorScheme.foreground2,
                         modifier = Modifier
-                            .align(Alignment.End)
                             .padding(end = 4.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.ArrowSmall,
-                            contentDescription = null,
-                            tint = AppTheme.colorScheme.foreground2,
-                            modifier = Modifier
-                                .rotate(rotation)
-                        )
-                    }
+                            .rotate(rotation)
+                    )
                 }
             }
         }
@@ -377,8 +359,65 @@ fun LessonCard(
 }
 
 @Composable
+private fun LessonSubject(
+    text: AnnotatedString,
+    style: TextStyle,
+    placeholders: List<AnnotatedString.Range<Placeholder>>,
+    inlineContent: Map<String, InlineTextContent>,
+    badge: @Composable () -> Unit,
+) {
+    val textMeasurer = rememberTextMeasurer()
+    val color = AppTheme.colorScheme.foreground1
+    SubcomposeLayout(Modifier.fillMaxWidth()) { constraints ->
+        val badgePlaceable = subcompose("badge", badge).single().measure(
+            constraints.copy(minWidth = 0, minHeight = 0)
+        )
+        val firstLineWidth = (constraints.maxWidth - badgePlaceable.width - 8.dp.roundToPx())
+            .coerceAtLeast(1)
+        val firstLineConstraints = Constraints(maxWidth = firstLineWidth)
+        val firstLineLayout = textMeasurer.measure(
+            text = text,
+            style = style,
+            placeholders = placeholders,
+            constraints = firstLineConstraints,
+        )
+        val lineEnd = firstLineLayout.getLineEnd(0)
+        val visibleLineEnd = text.text.substring(0, lineEnd).trimEnd().length
+        val firstLine = subcompose("firstLine") {
+            Text(
+                text = text.subSequence(0, visibleLineEnd),
+                style = style,
+                color = color,
+                maxLines = 1,
+                inlineContent = inlineContent,
+            )
+        }.single().measure(firstLineConstraints)
+        val firstLineHeight = maxOf(firstLine.height, badgePlaceable.height)
+        val continuation = if (lineEnd < text.length) {
+            subcompose("continuation") {
+                val indent = style.textIndent?.restLine ?: 0.sp
+                Text(
+                    text = text.subSequence(lineEnd, text.length),
+                    style = style.copy(textIndent = TextIndent(indent, indent)),
+                    color = color,
+                    inlineContent = inlineContent,
+                )
+            }.single().measure(Constraints(maxWidth = constraints.maxWidth))
+        } else {
+            null
+        }
+        layout(constraints.maxWidth, firstLineHeight + (continuation?.height ?: 0)) {
+            firstLine.placeRelative(0, 0)
+            badgePlaceable.placeRelative(constraints.maxWidth - badgePlaceable.width, 0)
+            continuation?.placeRelative(0, firstLineHeight)
+        }
+    }
+}
+
+@Composable
 private fun LessonNumberSymbol(
     number: Int,
+    shape: RoundedCornerShape,
     modifier: Modifier = Modifier
 ) {
     Box(
@@ -387,7 +426,7 @@ private fun LessonNumberSymbol(
             .fillMaxSize()
             .background(
                 color = AppTheme.colorScheme.background1Container,
-                shape = LessonBadgeShape
+                shape = shape
             )
     ) {
         Text(
@@ -402,7 +441,15 @@ private fun LessonNumberSymbol(
 }
 
 private val LessonBadgeShape = RoundedCornerShape(7.dp)
-private val LessonTypeShape = RoundedCornerShape(10.dp)
+
+private data class LessonBadgeOuterCorner(val cardCorner: CornerSize) : CornerSize {
+    override fun toPx(shapeSize: Size, density: Density): Float {
+        val defaultRadius = LessonBadgeShape.topStart.toPx(shapeSize, density)
+        val maxRadius = (shapeSize.minDimension - defaultRadius).coerceAtLeast(defaultRadius)
+        val inset = with(density) { 10.dp.toPx() }
+        return (cardCorner.toPx(shapeSize, density) - inset).coerceIn(defaultRadius, maxRadius)
+    }
+}
 
 private const val BUILDING_ID = "building"
 private const val PERSON_CARD_ID = "person_card"
@@ -416,7 +463,7 @@ private const val LESSON_4 = "lesson4"
 private const val LESSON_5 = "lesson5"
 private const val LESSON_6 = "lesson6"
 
-private fun createLessonInlineContent(numberOffset: Dp) = mapOf(
+private fun createLessonInlineContent(numberOffset: Dp, numberShape: RoundedCornerShape) = mapOf(
     BUILDING_ID to InlineTextContent(
         placeholder = Placeholder(
             width = 1.em,
@@ -494,7 +541,7 @@ private fun createLessonInlineContent(numberOffset: Dp) = mapOf(
             placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter
         )
     ) {
-        LessonNumberSymbol(1, Modifier.offset(x = numberOffset))
+        LessonNumberSymbol(1, numberShape, Modifier.offset(x = numberOffset))
     },
     LESSON_2 to InlineTextContent(
         placeholder = Placeholder(
@@ -503,7 +550,7 @@ private fun createLessonInlineContent(numberOffset: Dp) = mapOf(
             placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter
         )
     ) {
-        LessonNumberSymbol(2, Modifier.offset(x = numberOffset))
+        LessonNumberSymbol(2, numberShape, Modifier.offset(x = numberOffset))
     },
     LESSON_3 to InlineTextContent(
         placeholder = Placeholder(
@@ -512,7 +559,7 @@ private fun createLessonInlineContent(numberOffset: Dp) = mapOf(
             placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter
         )
     ) {
-        LessonNumberSymbol(3, Modifier.offset(x = numberOffset))
+        LessonNumberSymbol(3, numberShape, Modifier.offset(x = numberOffset))
     },
     LESSON_4 to InlineTextContent(
         placeholder = Placeholder(
@@ -521,7 +568,7 @@ private fun createLessonInlineContent(numberOffset: Dp) = mapOf(
             placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter
         )
     ) {
-        LessonNumberSymbol(4, Modifier.offset(x = numberOffset))
+        LessonNumberSymbol(4, numberShape, Modifier.offset(x = numberOffset))
     },
     LESSON_5 to InlineTextContent(
         placeholder = Placeholder(
@@ -530,7 +577,7 @@ private fun createLessonInlineContent(numberOffset: Dp) = mapOf(
             placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter
         )
     ) {
-        LessonNumberSymbol(5, Modifier.offset(x = numberOffset))
+        LessonNumberSymbol(5, numberShape, Modifier.offset(x = numberOffset))
     },
     LESSON_6 to InlineTextContent(
         placeholder = Placeholder(
@@ -539,6 +586,6 @@ private fun createLessonInlineContent(numberOffset: Dp) = mapOf(
             placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter
         )
     ) {
-        LessonNumberSymbol(6, Modifier.offset(x = numberOffset))
+        LessonNumberSymbol(6, numberShape, Modifier.offset(x = numberOffset))
     },
 )

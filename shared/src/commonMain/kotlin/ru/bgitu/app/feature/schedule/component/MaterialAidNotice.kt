@@ -26,11 +26,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.Locale
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.datetime.LocalDate
@@ -68,10 +66,6 @@ fun MaterialAidNotice(
     val range = schedule.overrides[date.toString().dropLast(3)]?.dayRange
         ?: schedule.default.months.getValue(date.month.name).dayRange
     val text = buildAnnotatedString {
-        withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
-            append(stringResource(Res.string.feature_schedule_materialAid))
-        }
-        append('\n')
         appendInlineContent("calendar", " ")
         append(' ')
         append(formatReceptionDateRange(date, range, Locale.current))
@@ -102,13 +96,27 @@ fun MaterialAidNotice(
                     .align(Alignment.CenterVertically)
             )
             Spacer(Modifier.width(16.dp))
-            Text(
-                text = text,
-                inlineContent = materialAidInlineContent,
-                style = MaterialTheme.typography.bodyMedium,
-                color = AppTheme.colorScheme.foreground1,
-                modifier = Modifier.weight(1f),
-            )
+            Column(Modifier.weight(1f)) {
+                BasicText(
+                    text = stringResource(Res.string.feature_schedule_materialAid),
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontWeight = FontWeight.Bold,
+                        color = AppTheme.colorScheme.foreground1
+                    ),
+                    maxLines = 1,
+                    softWrap = false,
+                    autoSize = TextAutoSize.StepBased(
+                        minFontSize = 10.sp,
+                        maxFontSize = MaterialTheme.typography.bodyMedium.fontSize
+                    )
+                )
+                Text(
+                    text = text,
+                    inlineContent = materialAidInlineContent,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = AppTheme.colorScheme.foreground1
+                )
+            }
             if (detailsUrl != null) {
                 TextButton(
                     onClick = { openBrowser(detailsUrl) },
